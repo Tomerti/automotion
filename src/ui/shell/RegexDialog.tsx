@@ -143,8 +143,14 @@ function RegexModal(): React.JSX.Element {
           )}
           {/* Each operator in a chip, commas between: a · could be read as concatenation. */}
           <p id={`${id}-syntax`} className="av-regex-syntax">
-            <code>|</code> or, <code>+</code> one or more, <code>*</code> any number, ε as{' '}
-            <code>{String.raw`\eps`}</code>, ∅ as <code>{String.raw`\emptyset`}</code>
+            <code>|</code> or, <code>+</code> one or more, <code>*</code> any number,{' '}
+            <span className="av-regex-pair">
+              ε as <code>{String.raw`\eps`}</code>
+            </span>
+            ,{' '}
+            <span className="av-regex-pair">
+              ∅ as <code>{String.raw`\emptyset`}</code>
+            </span>
           </p>
           <div className="av-regex-foot">
             <button

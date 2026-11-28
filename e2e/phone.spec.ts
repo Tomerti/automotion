@@ -115,6 +115,12 @@ test('a phone builds a DFA from a regex on the empty canvas', async ({ page }) =
   for (const a of chips)
     for (const b of chips)
       if (b.top > a.top + 1) expect(b.top - a.bottom, 'gap between chip lines').toBeGreaterThanOrEqual(3);
+  // "ε as \eps" and "∅ as \emptyset" each stay on one line (a wrapped span has two boxes).
+  const pairs = dialog.locator('.av-regex-pair');
+  await expect(pairs).toHaveCount(2);
+  expect(await pairs.evaluateAll((els) => els.map((e) => e.getClientRects().length))).toEqual([
+    1, 1,
+  ]);
   // Under 16 px, iOS zooms the page in on focus and leaves it zoomed after the dialog closes. The
   // error's caret row keeps the box's size, so its ^ still lines up.
   const fontPx = (id: string) =>

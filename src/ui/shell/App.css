@@ -697,6 +697,10 @@ input.av-switcher-input {
   border: 1px solid var(--av-rule);
   border-radius: 4px;
 }
+/* "ε as \eps", "∅ as \emptyset": a line break never splits a character from its command. */
+.av-regex-pair {
+  white-space: nowrap;
+}
 .av-regex-foot {
   display: flex;
   justify-content: flex-end;
