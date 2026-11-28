@@ -6,6 +6,7 @@ import { startAnalytics } from './analytics';
 import { loadFromStorage, migrateLegacyKeys } from './persistence/storage';
 import { appStore } from './store/store';
 import App from './ui/shell/App';
+import { firstScreenFonts } from './ui/fonts';
 import { ErrorBoundary } from './ui/shell/ErrorBoundary';
 import { applyTheme, followSystemTheme, readTheme } from './ui/shell/theme';
 import { toast } from './ui/shell/toastStore';
@@ -32,10 +33,14 @@ const loaded = loadFromStorage(browserStorage());
 appStore.getState().replaceAll(loaded.automata);
 if (loaded.warning) toast(loaded.warning, 'error');
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
-);
+// Not before the fonts have loaded: a first visit (nothing cached) would paint in the fallback
+// fonts and swap to Geist and Plex Mono a moment later, the welcome changing font as it opens.
+void firstScreenFonts().then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </StrictMode>,
+  );
+});

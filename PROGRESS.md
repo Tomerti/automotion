@@ -16,6 +16,10 @@ Nothing in progress: pick the next task from the list below.
 
 ## Done
 
+### A first visit opens in its own fonts (2026-11-28)
+
+- [x] On a first visit (nothing cached, e.g. a private window) the page painted in the fallback fonts and switched to Geist and IBM Plex Mono a moment later: the welcome changed font right after it appeared, and its tape's 0s lost their dot. The fonts came from Google Fonts with `display=swap`, and their files only started downloading once the third-party stylesheet was in and the app had drawn text. They are now self-hosted (`@fontsource`, `ui/fonts.ts`), their Latin files are preloaded from the HTML (`preloadFonts` in `vite.config.ts`), and the first render waits for them (`firstScreenFonts`, at most 3 s, so a failed font never leaves the page blank). `e2e/first-paint-fonts.spec.ts` slows the font files and checks that the welcome's fonts are ready the moment it appears. Exports still embed subsets from Google Fonts (`embedFont.ts`)
+
 ### No "Unknown \ command" while `\eps` is typed (2026-11-28)
 
 - [x] The regex box showed "Unknown \ command" for the `\`, `\e` and `\ep` (or `\emp`…) on the way to `\eps` or `\emptyset`. The parser has always rejected a stray `\` (so `\x` isn't read as a symbol); before `\eps` turned into ε at once, the box waited on it and happened to hide the error. Now the error waits while the caret is right after a `\` whose letters begin either command (`isPartialCommand`, `core/regex.ts`); `\x`, or a `\e` the caret has left, still shows it. Create DFA stays disabled meanwhile (`e2e/regex.spec.ts`)
