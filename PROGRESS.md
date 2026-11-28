@@ -9,12 +9,17 @@ Nothing in progress: pick the next task from the list below.
 ## Next
 
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
+- [ ] `e2e/copy-image.spec.ts`'s two picture tests (`exported pictures carry Geist…`, `the copied picture is the downloaded PNG…`) fail under a full local e2e run (4+ workers) and pass alone: twice on 2026-11-28
 
 ## Ideas (later)
 
 - [ ] Lessons for regex → DFA, TMs, and checking an automaton against a language, as those features land
 
 ## Done
+
+### A swipe that starts in a popup leaves the page still on an iPhone (2026-11-28)
+
+- [x] After the fix below, a swipe starting inside the welcome still moved the page on a phone. WebKit (every iOS browser) ignores `overscroll-behavior` on a box with nothing to scroll, and the welcome fits most phones, so the swipe went on to the page; `touch-action: none` stops at the dialog, a scroll box of its own. While any dialog is open, `keepPageStill` (`shell/keepPageStill.ts`, from `useModalDialog`) cancels each touch move that nothing under the finger can scroll its way: a dialog taller than the screen still scrolls, to its end and back. Two-finger pinches and sideways drags in text boxes stay the browser's. Chromium can't drag a finger on WebKit, so `e2e/phone.spec.ts` checks that these swipes are cancelled
 
 ### The page stays still under a popup on a phone (2026-11-28)
 

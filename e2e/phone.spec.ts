@@ -148,10 +148,23 @@ test('a phone builds a DFA from a regex on the empty canvas', async ({ page }) =
 });
 
 /**
- * Drags one finger straight up by `dy` px from (x, y), as a phone's touch screen sends it, and
- * waits for the scroll it starts to settle.
+ * Drags one finger straight up by `dy` px (down if negative) from (x, y), as a phone's touch
+ * screen sends it, and waits for the scroll it starts to settle. Says whether the page cancelled
+ * the swipe's moves (`preventDefault`), which is what keeps an iPhone from dragging the page: there
+ * a swipe on a dialog with nothing to scroll goes on to the page (WebKit ignores
+ * `overscroll-behavior` on it), and the page bounces however its CSS is set.
  */
-async function swipeUp(page: Page, x: number, y: number, dy = 250): Promise<void> {
+async function swipeUp(page: Page, x: number, y: number, dy = 250): Promise<'cancelled' | 'free'> {
+  await page.evaluate(() => {
+    const w = window as unknown as { moves?: boolean[]; movesListening?: boolean };
+    w.moves = [];
+    if (w.movesListening) return;
+    w.movesListening = true;
+    // Last in line, after the app's own listeners have had their say.
+    window.addEventListener('touchmove', (e) => {
+      if (e.cancelable) w.moves!.push(e.defaultPrevented);
+    });
+  });
   const cdp = await page.context().newCDPSession(page);
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ty?: number) =>
     cdp.send('Input.dispatchTouchEvent', {
@@ -163,6 +176,10 @@ async function swipeUp(page: Page, x: number, y: number, dy = 250): Promise<void
   await touch('touchEnd');
   await page.waitForTimeout(400);
   await cdp.detach();
+  const moves = await page.evaluate(() => (window as unknown as { moves: boolean[] }).moves);
+  if (moves.length > 0 && moves.every(Boolean)) return 'cancelled';
+  if (!moves.some(Boolean)) return 'free';
+  throw new Error(`a swipe cancelled only some of its moves: ${moves.join(', ')}`);
 }
 
 /**
@@ -189,8 +206,11 @@ const pageScroll = (page: Page) => page.evaluate(() => document.scrollingElement
 test('a swipe on the phone welcome or around it leaves the page still', async ({ page }) => {
   const welcome = await welcomeOnScrollablePage(page);
   const box = (await welcome.boundingBox())!;
-  // On the dialog, which fits this screen: neither it nor the page moves.
-  await swipeUp(page, box.x + box.width / 2, box.y + box.height * 0.7);
+  // On the dialog, which fits this screen: neither it nor the page moves, up or down.
+  expect(await swipeUp(page, box.x + box.width / 2, box.y + box.height * 0.7)).toBe('cancelled');
+  expect(await swipeUp(page, box.x + box.width / 2, box.y + box.height * 0.3, -250)).toBe(
+    'cancelled',
+  );
   expect(await pageScroll(page)).toBe(0);
   expect(await welcome.boundingBox()).toEqual(box);
   // On the backdrop beside it (last: a touch there dismisses the welcome, like a tap).
@@ -204,10 +224,16 @@ test.describe('on a small phone', () => {
   test('the welcome scrolls itself down to Got it, never the page', async ({ page }) => {
     const welcome = await welcomeOnScrollablePage(page);
     const box = (await welcome.boundingBox())!;
-    // Taller than this screen: swipes scroll it to its end, and on past it the page stays put.
-    for (let i = 0; i < 3; i++) await swipeUp(page, box.x + box.width / 2, box.y + box.height * 0.8);
+    const x = box.x + box.width / 2;
+    // Taller than this screen: it scrolls, so it takes the swipe, down to its end...
+    expect(await swipeUp(page, x, box.y + box.height * 0.8)).toBe('free');
+    for (let i = 0; i < 2; i++) await swipeUp(page, x, box.y + box.height * 0.8);
     expect(await welcome.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     expect(await pageScroll(page)).toBe(0);
     await expect(welcome.getByRole('button', { name: 'Got it' })).toBeInViewport();
+    // ...where a swipe on up has nothing left to scroll, and one back down does.
+    expect(await swipeUp(page, x, box.y + box.height * 0.8)).toBe('cancelled');
+    expect(await swipeUp(page, x, box.y + box.height * 0.2, -150)).toBe('free');
+    expect(await pageScroll(page)).toBe(0);
   });
 });
