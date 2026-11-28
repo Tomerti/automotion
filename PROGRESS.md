@@ -16,6 +16,10 @@ Nothing in progress: pick the next task from the list below.
 
 ## Done
 
+### The page stays still under a popup on a phone (2026-11-28)
+
+- [x] On a phone, swiping over the welcome (or any dialog) moved the page under it: nothing stopped the swipe at the popup, so it went on to the page, which iOS drags along with the popup and springs back. The dialog now keeps its own scrolling (`overscroll-behavior: contain` on `.av-modal`): where it is taller than the screen (320 × 568) it scrolls to Got it and stops there. A swipe on the backdrop pans nothing (`touch-action: none` on `.av-modal-backdrop`). `e2e/phone.spec.ts` gives the page room to scroll and checks that swipes on and beside the welcome leave it at 0
+
 ### A first visit opens in its own fonts (2026-11-28)
 
 - [x] On a first visit (nothing cached, e.g. a private window) the page painted in the fallback fonts and switched to Geist and IBM Plex Mono a moment later: the welcome changed font right after it appeared, and its tape's 0s lost their dot. The fonts came from Google Fonts with `display=swap`, and their files only started downloading once the third-party stylesheet was in and the app had drawn text. They are now self-hosted (`@fontsource`, `ui/fonts.ts`), their Latin files are preloaded from the HTML (`preloadFonts` in `vite.config.ts`), and the first render waits for them (`firstScreenFonts`, at most 3 s, so a failed font never leaves the page blank). `e2e/first-paint-fonts.spec.ts` slows the font files and checks that the welcome's fonts are ready the moment it appears. Exports still embed subsets from Google Fonts (`embedFont.ts`)

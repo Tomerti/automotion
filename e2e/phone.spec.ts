@@ -1,5 +1,5 @@
 import { deflateRawSync } from 'node:zlib';
-import { devices, expect, test } from '@playwright/test';
+import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 
 // Chromium emulating an iPhone 13 (viewport, touch, UA). defaultBrowserType can't be set per file.
 const { defaultBrowserType: _browser, ...iPhone } = devices['iPhone 13'];
@@ -145,4 +145,69 @@ test('a phone builds a DFA from a regex on the empty canvas', async ({ page }) =
   await page.getByRole('button', { name: 'Last' }).tap();
   await expect(page.getByTestId('verdict')).toHaveAttribute('data-accepted', 'true');
   await page.screenshot({ path: 'test-results/phone-regex.png' });
+});
+
+/**
+ * Drags one finger straight up by `dy` px from (x, y), as a phone's touch screen sends it, and
+ * waits for the scroll it starts to settle.
+ */
+async function swipeUp(page: Page, x: number, y: number, dy = 250): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ty?: number) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: ty === undefined ? [] : [{ x, y: ty }],
+    });
+  await touch('touchStart', y);
+  for (let i = 1; i <= 10; i++) await touch('touchMove', y - (i * dy) / 10);
+  await touch('touchEnd');
+  await page.waitForTimeout(400);
+  await cdp.detach();
+}
+
+/**
+ * Opens the welcome on a page given room to scroll. The real page has nothing to scroll, but a
+ * phone still moves it when a swipe reaches it (iOS drags the whole page, popup and all, and
+ * springs it back), which Chromium doesn't draw: here a swipe that reached the page scrolls it.
+ */
+async function welcomeOnScrollablePage(page: Page): Promise<Locator> {
+  await page.goto('./');
+  const welcome = page.getByRole('dialog', { name: 'Welcome' });
+  await expect(welcome).toBeVisible();
+  // Done popping in, so its box only changes if a swipe moves it.
+  await welcome.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  await page.evaluate(() => {
+    const room = document.createElement('div');
+    room.style.height = '2000px';
+    document.body.append(room);
+  });
+  return welcome;
+}
+
+const pageScroll = (page: Page) => page.evaluate(() => document.scrollingElement!.scrollTop);
+
+test('a swipe on the phone welcome or around it leaves the page still', async ({ page }) => {
+  const welcome = await welcomeOnScrollablePage(page);
+  const box = (await welcome.boundingBox())!;
+  // On the dialog, which fits this screen: neither it nor the page moves.
+  await swipeUp(page, box.x + box.width / 2, box.y + box.height * 0.7);
+  expect(await pageScroll(page)).toBe(0);
+  expect(await welcome.boundingBox()).toEqual(box);
+  // On the backdrop beside it (last: a touch there dismisses the welcome, like a tap).
+  await swipeUp(page, box.x / 2, box.y + box.height / 2);
+  expect(await pageScroll(page)).toBe(0);
+});
+
+test.describe('on a small phone', () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  test('the welcome scrolls itself down to Got it, never the page', async ({ page }) => {
+    const welcome = await welcomeOnScrollablePage(page);
+    const box = (await welcome.boundingBox())!;
+    // Taller than this screen: swipes scroll it to its end, and on past it the page stays put.
+    for (let i = 0; i < 3; i++) await swipeUp(page, box.x + box.width / 2, box.y + box.height * 0.8);
+    expect(await welcome.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    expect(await pageScroll(page)).toBe(0);
+    await expect(welcome.getByRole('button', { name: 'Got it' })).toBeInViewport();
+  });
 });
