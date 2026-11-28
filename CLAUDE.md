@@ -160,6 +160,10 @@ restyling. Tests are colocated as `*.test.ts(x)`; Playwright specs live in `e2e/
   use the light palette.
 - Names and prose are Geist; input symbols (tape, typed word, edge labels, tutorial words) are IBM Plex
   Mono (`--av-font-symbol`), whose dotted 0 reads neither as O nor ∅. It has no Greek, so ε falls back to Geist.
+- The page's fonts are self-hosted (`@fontsource/geist`, `@fontsource/ibm-plex-mono`, imported by `ui/fonts.ts`).
+  `main.tsx` renders only once the first screen's faces have loaded (`firstScreenFonts`, capped at 3 s), and
+  the `preloadFonts` plugin in `vite.config.ts` preloads their Latin files from the built HTML: a first visit
+  used to paint in the fallback fonts and swap a moment later. A weight added or dropped goes in all three.
 - Exports (`canvas/exportDiagram.ts`) embed subsetted fonts from Google Fonts (`canvas/embedFont.ts`).
   If a diagram font or weight changes, update `embedFont.ts`, `EDGE_LABEL_CHAR_WIDTH` (`core/geometry.ts`)
   and the glyph ink table in `core/label.ts`.
