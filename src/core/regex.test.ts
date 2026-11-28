@@ -1,6 +1,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { normalizeRegexText, parseRegex, printRegex, regexSymbols } from './regex';
+import {
+  isPartialCommand,
+  normalizeRegexText,
+  parseRegex,
+  printRegex,
+  regexSymbols,
+} from './regex';
 import { arbRegex } from './testing/arbitraries';
 
 const ok = (s: string) => {
@@ -43,6 +49,21 @@ describe('regex parser and printer', () => {
   it('a \\eps being typed is ε at once', () => {
     expect(normalizeRegexText(String.raw`(a|\eps`)).toBe('(a|ε');
     expect(normalizeRegexText(String.raw`(a|\emptyset\eps`)).toBe('(a|∅ε');
+  });
+  it('a \\ the caret may still extend to \\eps or \\emptyset is a command being typed', () => {
+    // The caret right after `\`, `\e`, `\ep`, `\emp`… of `(\…`: the `\` is at 1.
+    expect(isPartialCommand('(\\', 1, 2)).toBe(true);
+    expect(isPartialCommand('(\\e', 1, 3)).toBe(true);
+    expect(isPartialCommand('(\\ep', 1, 4)).toBe(true);
+    expect(isPartialCommand('(\\empty', 1, 7)).toBe(true);
+    // In the middle of the text: only the letters before the caret count.
+    expect(isPartialCommand('a\\eb', 1, 3)).toBe(true);
+    // Not a start of either, or the caret has left it.
+    expect(isPartialCommand('(\\x', 1, 3)).toBe(false);
+    expect(isPartialCommand('(\\epx', 1, 5)).toBe(false);
+    expect(isPartialCommand('(\\e', 1, 1)).toBe(false);
+    expect(isPartialCommand('(\\e', 1, 0)).toBe(false);
+    expect(isPartialCommand('a|', 1, 2)).toBe(false);
   });
   it('deep nesting is an error, never a throw', () => {
     const deep = '('.repeat(20000) + 'a' + ')'.repeat(20000);

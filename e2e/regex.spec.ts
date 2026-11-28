@@ -38,6 +38,22 @@ test('a parse error is shown in the dialog', async ({ page }) => {
   await expect(page.getByTestId('regex-build')).toBeDisabled();
 });
 
+test('no Unknown \\ command while \\eps is typed key by key', async ({ page }) => {
+  await openApp(page, { clear: true });
+  await openRegexDialog(page);
+  const input = page.getByTestId('regex-input');
+  for (const key of ['a', '|', '\\', 'e', 'p']) {
+    await input.press(key);
+    await expect(page.getByText('Unknown \\ command')).toHaveCount(0);
+  }
+  await input.press('s');
+  await expect(input).toHaveValue('a|ε');
+  await expect(page.getByTestId('regex-build')).toBeEnabled();
+  // A \ that starts no command is still an error.
+  await input.pressSequentially('\\x');
+  await expect(page.getByTestId('regex-error')).toContainText('Unknown \\ command');
+});
+
 /** Whether the button has focus with its focus ring drawn. */
 async function ringShown(page: Page, name: string): Promise<boolean> {
   return page

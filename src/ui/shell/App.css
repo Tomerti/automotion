@@ -682,6 +682,9 @@ input.av-switcher-input {
 .av-regex-syntax {
   margin: 10px 0 0;
   font-size: 12.5px;
+  /* Room for the chips: at the normal line height, a chip nearly touched the one under it when
+     the line wraps (on a phone). */
+  line-height: 1.8;
   color: var(--av-ink-muted);
 }
 /* An operator or command as typed: a chip in the symbol font, so it can't blur into the prose. */
@@ -693,6 +696,10 @@ input.av-switcher-input {
   background: var(--av-kbd);
   border: 1px solid var(--av-rule);
   border-radius: 4px;
+}
+/* "ε as \eps", "∅ as \emptyset": a line break never splits a character from its command. */
+.av-regex-pair {
+  white-space: nowrap;
 }
 .av-regex-foot {
   display: flex;

@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appStore, resetAppStore } from '../../store/store';
 import { RegexDialog } from './RegexDialog';
 import { closeRegexDialog, openRegexDialog, useRegexDialog } from './regexDialogStore';
@@ -20,6 +20,26 @@ describe('RegexDialog', () => {
   it('renders nothing while closed', () => {
     render(<RegexDialog />);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('the box has the focus once open, ready to type', () => {
+    openDialog();
+    expect(screen.getByLabelText('Regex')).toHaveFocus();
+  });
+
+  it('on a touch-only device the box waits for a tap, so no keyboard covers the dialog', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q === '(pointer: coarse)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    try {
+      openDialog();
+      expect(screen.getByLabelText('Regex')).not.toHaveFocus();
+      expect(screen.getByRole('dialog')).toHaveFocus();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('a phone keyboard neither capitalises nor corrects the regex (abb must not become Abb)', () => {
@@ -129,6 +149,35 @@ describe('RegexDialog', () => {
     expect(screen.getByLabelText('Regex')).toHaveValue('(ε');
     expect(screen.getByTestId('regex-error')).toHaveTextContent('Missing )');
     expect(screen.getByTestId('regex-caret-pad').textContent).toBe('(ε');
+  });
+
+  it('no Unknown \\ command while \\eps or \\emptyset is being typed', async () => {
+    const user = userEvent.setup();
+    openDialog();
+    const input = screen.getByLabelText<HTMLInputElement>('Regex');
+    for (const key of ['(', '\\', 'e', 'p']) {
+      await user.type(input, key);
+      expect(screen.queryByText('Unknown \\ command')).toBeNull();
+    }
+    expect(screen.getByTestId('regex-build')).toBeDisabled();
+    await user.type(input, 's');
+    expect(input).toHaveValue('(ε');
+    await user.type(input, String.raw`|\empty`);
+    expect(screen.queryByText('Unknown \\ command')).toBeNull();
+  });
+
+  it('a \\ the caret has left, or that starts no command, is Unknown \\ command', async () => {
+    const user = userEvent.setup();
+    openDialog();
+    const input = screen.getByLabelText<HTMLInputElement>('Regex');
+    await user.type(input, String.raw`a\x`);
+    expect(screen.getByTestId('regex-error')).toHaveTextContent('Unknown \\ command');
+    await user.clear(input);
+    await user.type(input, String.raw`a\e`);
+    expect(screen.queryByTestId('regex-error')).toBeNull();
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(screen.getByTestId('regex-error')).toHaveTextContent('Unknown \\ command');
+    expect(screen.getByTestId('regex-caret-pad').textContent).toBe('a');
   });
 
   it('Enter right after \\eps names the DFA with ε', async () => {

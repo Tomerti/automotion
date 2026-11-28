@@ -23,6 +23,19 @@ export function normalizeRegexText(text: string): string {
   return replaceEpsilonAliases(text.replaceAll('\\emptyset', EMPTY_SET));
 }
 
+/** The `\` commands `normalizeRegexText` turns into a character, without their `\`. */
+const COMMANDS = ['eps', 'emptyset'];
+
+/**
+ * Whether the `\` at `at` may be one of the commands still being typed: the letters from it to
+ * the caret begin `\eps` or `\emptyset`. "Unknown \ command" waits until the caret leaves it.
+ */
+export function isPartialCommand(text: string, at: number, caret: number): boolean {
+  if (text[at] !== '\\' || caret <= at) return false;
+  const typed = text.slice(at + 1, caret);
+  return COMMANDS.some((c) => c.startsWith(typed));
+}
+
 export type ParseResult =
   { ok: true; regex: Regex; text: string } | { ok: false; error: string; at: number };
 
