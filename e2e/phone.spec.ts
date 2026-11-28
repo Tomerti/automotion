@@ -103,6 +103,18 @@ test('a phone builds a DFA from a regex on the empty canvas', async ({ page }) =
   await link.tap();
   const dialog = page.getByRole('dialog', { name: 'Create a DFA from a regex' });
   await expect(dialog).toBeVisible();
+  // The box waits for a tap: focused at once, the keyboard would cover the dialog.
+  await expect(dialog).toBeFocused();
+  await expect(page.getByTestId('regex-input')).not.toBeFocused();
+  // The syntax line wraps on a phone: chips on one line stay clear of those on the next.
+  const chips = await dialog.locator('.av-regex-syntax code').evaluateAll((els) =>
+    els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: r.top, bottom: r.bottom })),
+  );
+  const lines = [...new Set(chips.map((c) => Math.round(c.top)))].sort((a, b) => a - b);
+  expect(lines.length).toBeGreaterThan(1);
+  for (const a of chips)
+    for (const b of chips)
+      if (b.top > a.top + 1) expect(b.top - a.bottom, 'gap between chip lines').toBeGreaterThanOrEqual(3);
   // Under 16 px, iOS zooms the page in on focus and leaves it zoomed after the dialog closes. The
   // error's caret row keeps the box's size, so its ^ still lines up.
   const fontPx = (id: string) =>

@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appStore, resetAppStore } from '../../store/store';
 import { RegexDialog } from './RegexDialog';
 import { closeRegexDialog, openRegexDialog, useRegexDialog } from './regexDialogStore';
@@ -20,6 +20,26 @@ describe('RegexDialog', () => {
   it('renders nothing while closed', () => {
     render(<RegexDialog />);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('the box has the focus once open, ready to type', () => {
+    openDialog();
+    expect(screen.getByLabelText('Regex')).toHaveFocus();
+  });
+
+  it('on a touch-only device the box waits for a tap, so no keyboard covers the dialog', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q === '(pointer: coarse)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    try {
+      openDialog();
+      expect(screen.getByLabelText('Regex')).not.toHaveFocus();
+      expect(screen.getByRole('dialog')).toHaveFocus();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('a phone keyboard neither capitalises nor corrects the regex (abb must not become Abb)', () => {

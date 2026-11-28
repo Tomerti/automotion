@@ -7,6 +7,7 @@ import { useRewritingChange } from '../useRewritingChange';
 import { CloseIcon } from './icons';
 import { closeRegexDialog, useRegexDialog } from './regexDialogStore';
 import { toast } from './toastStore';
+import { isTouchOnly } from './touch';
 import { useModalDialog } from './useModalDialog';
 
 /** The open regex dialog, if any (rendered once, in `App`). */
@@ -30,8 +31,11 @@ function RegexModal(): React.JSX.Element {
   const [caret, setCaret] = useState(0);
   const id = useId();
   useModalDialog(dialogRef, closeRegexDialog);
-  // After the dialog's own focus (effects run in order): the box is what to use first.
-  useEffect(() => inputRef.current?.focus(), []);
+  // After the dialog's own focus (effects run in order): the box is what to use first. Not on a
+  // touch-only device, where focusing it opens the keyboard over the dialog: the box waits for a tap.
+  useEffect(() => {
+    if (!isTouchOnly()) inputRef.current?.focus();
+  }, []);
 
   const refusal = useMemo(() => canBuildFromRegex(text), [text]);
   const parsed = text === '' ? null : parseRegex(text);

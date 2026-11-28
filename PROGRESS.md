@@ -19,6 +19,8 @@ Nothing in progress: pick the next task from the list below.
 ### No "Unknown \ command" while `\eps` is typed (2026-11-28)
 
 - [x] The regex box showed "Unknown \ command" for the `\`, `\e` and `\ep` (or `\emp`…) on the way to `\eps` or `\emptyset`. The parser has always rejected a stray `\` (so `\x` isn't read as a symbol); before `\eps` turned into ε at once, the box waited on it and happened to hide the error. Now the error waits while the caret is right after a `\` whose letters begin either command (`isPartialCommand`, `core/regex.ts`); `\x`, or a `\e` the caret has left, still shows it. Create DFA stays disabled meanwhile (`e2e/regex.spec.ts`)
+- [x] On a phone (`isTouchOnly`) the regex dialog no longer puts the focus in the box as it opens, which brought the keyboard up over the dialog: the dialog itself has the focus and the box waits for a tap. On a computer the box still has the focus at once
+- [x] The syntax line under the regex box has room between its rows (`line-height: 1.8`): wrapped on a phone, the `+` chip nearly touched the `\emptyset` chip under it (`e2e/phone.spec.ts` checks the gap)
 
 ### Dialogs closed with Escape leave no stray ring; `\eps` is ε at once (2026-11-28)
 
