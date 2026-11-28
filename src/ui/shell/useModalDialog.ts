@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { keepPageStill } from './keepPageStill';
 
 /**
- * Keyboard and focus for a modal dialog: it takes focus when it opens (no ring on a button when
- * it opens by itself), Escape closes it, Tab cycles through its `[data-focus-stop]` elements, `?`
- * doesn't open the Controls popup on top of it, and focus goes back where it was on close.
+ * Keyboard, focus and touch for a modal dialog: it takes focus when it opens (no ring on a button
+ * when it opens by itself), Escape closes it, Tab cycles through its `[data-focus-stop]` elements,
+ * `?` doesn't open the Controls popup on top of it, focus goes back where it was on close, and a
+ * swipe never moves the page under it (`keepPageStill`).
  */
 export function useModalDialog(
   dialogRef: React.RefObject<HTMLElement | null>,
@@ -44,8 +46,10 @@ export function useModalDialog(
       }
     };
     window.addEventListener('keydown', onKey, true);
+    const letPageMove = keepPageStill();
     return () => {
       window.removeEventListener('keydown', onKey, true);
+      letPageMove();
       if (!(before instanceof HTMLElement)) return;
       if (quiet) focusWithoutRing(before);
       else before.focus();

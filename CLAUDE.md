@@ -118,6 +118,9 @@ typed or named. `store/` and `ui/` may import it, `core/` and `layout/` don't. T
 - `player/`: the generic `TracePlayer` plus one view per trace kind (`TraceView` switches on `kind`).
 - `shell/`: top bar, history bar, dock, dialogs, import/export. Confirmations use `askConfirm()`
   (`confirmStore.ts`), never `window.confirm`. `regexDialogStore.ts` opens the From regex dialog.
+  Every modal goes through `useModalDialog`, which also turns on `keepPageStill`: while it is open,
+  a touch move that nothing under the finger can scroll is cancelled, so an iPhone never drags the
+  page under a popup (WebKit ignores `overscroll-behavior` on a box with nothing to scroll).
 - Every letter shortcut goes through `shell/shortcut.ts` (`isCtrlLetter`, `shortcutLetter`), which handles
   non-Latin layouts (Hebrew Ctrl+A is `ש`).
 - Hover styles go inside `@media (hover: hover)`, so taps don't leave them stuck.
