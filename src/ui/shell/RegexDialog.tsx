@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { normalizeRegexText, parseRegex } from '../../core/regex';
+import { isPartialCommand, normalizeRegexText, parseRegex } from '../../core/regex';
 import { canBuildFromRegex } from '../../core/regexToDfa';
 import { createFromRegex } from '../../store/regexActions';
 import { fitActive } from '../canvas/useCanvasEditing';
@@ -26,6 +26,8 @@ function RegexModal(): React.JSX.Element {
   const caretRef = useRef<HTMLDivElement>(null);
   const [text, setText] = useState('');
   const onChange = useRewritingChange(inputRef, text, setText, normalizeRegexText);
+  // Where the caret is: a `\` right before it may still be `\eps` or `\emptyset` being typed.
+  const [caret, setCaret] = useState(0);
   const id = useId();
   useModalDialog(dialogRef, closeRegexDialog);
   // After the dialog's own focus (effects run in order): the box is what to use first.
@@ -33,7 +35,7 @@ function RegexModal(): React.JSX.Element {
 
   const refusal = useMemo(() => canBuildFromRegex(text), [text]);
   const parsed = text === '' ? null : parseRegex(text);
-  const error = parsed && !parsed.ok ? parsed : null;
+  const error = parsed && !parsed.ok && !isPartialCommand(text, parsed.at, caret) ? parsed : null;
   // Parses but can't be built (too long, too many states): said under the box too, not only as a tooltip.
   const tooLong = parsed?.ok && refusal !== null ? refusal : null;
 
@@ -95,7 +97,12 @@ function RegexModal(): React.JSX.Element {
             autoCorrect="off"
             placeholder="(a|b)*abb"
             value={text}
-            onChange={onChange}
+            onChange={(e) => {
+              const { value, selectionStart } = e.target;
+              setCaret(normalizeRegexText(value.slice(0, selectionStart ?? value.length)).length);
+              onChange(e);
+            }}
+            onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
             onScroll={(e) => {
               if (caretRef.current) caretRef.current.scrollLeft = e.currentTarget.scrollLeft;
             }}

@@ -131,6 +131,35 @@ describe('RegexDialog', () => {
     expect(screen.getByTestId('regex-caret-pad').textContent).toBe('(ε');
   });
 
+  it('no Unknown \\ command while \\eps or \\emptyset is being typed', async () => {
+    const user = userEvent.setup();
+    openDialog();
+    const input = screen.getByLabelText<HTMLInputElement>('Regex');
+    for (const key of ['(', '\\', 'e', 'p']) {
+      await user.type(input, key);
+      expect(screen.queryByText('Unknown \\ command')).toBeNull();
+    }
+    expect(screen.getByTestId('regex-build')).toBeDisabled();
+    await user.type(input, 's');
+    expect(input).toHaveValue('(ε');
+    await user.type(input, String.raw`|\empty`);
+    expect(screen.queryByText('Unknown \\ command')).toBeNull();
+  });
+
+  it('a \\ the caret has left, or that starts no command, is Unknown \\ command', async () => {
+    const user = userEvent.setup();
+    openDialog();
+    const input = screen.getByLabelText<HTMLInputElement>('Regex');
+    await user.type(input, String.raw`a\x`);
+    expect(screen.getByTestId('regex-error')).toHaveTextContent('Unknown \\ command');
+    await user.clear(input);
+    await user.type(input, String.raw`a\e`);
+    expect(screen.queryByTestId('regex-error')).toBeNull();
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(screen.getByTestId('regex-error')).toHaveTextContent('Unknown \\ command');
+    expect(screen.getByTestId('regex-caret-pad').textContent).toBe('a');
+  });
+
   it('Enter right after \\eps names the DFA with ε', async () => {
     const user = userEvent.setup();
     openDialog();
