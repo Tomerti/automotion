@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { FIXTURES, item, openApp } from './helpers.ts';
+import { serveRecordedFonts } from './recordedFonts.ts';
 
 /** A decoded picture: its size and a hash of its pixels (PNG bytes differ once re-encoded). */
 interface Picture {
@@ -53,11 +54,14 @@ async function copiedPng(page: Page, how: 'menu' | 'keys'): Promise<Picture> {
   return decode(page, 'clipboard');
 }
 
-async function openNfa(page: Page): Promise<void> {
+/** Opens the NFA, its fonts served as recorded; returns the font requests with no recording. */
+async function openNfa(page: Page): Promise<string[]> {
+  const unrecorded = await serveRecordedFonts(page);
   await openApp(page, { clear: true });
   await page.getByLabel('Import file').setInputFiles(FIXTURES);
   await item(page, 'Ends in ab (NFA)').click();
   await expect(page.getByTestId('state-q_3')).toBeVisible();
+  return unrecorded;
 }
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
@@ -66,8 +70,9 @@ test('the copied picture is the downloaded PNG, at any zoom or display scaling',
   page,
   browser,
 }) => {
-  await openNfa(page);
+  const unrecorded = await openNfa(page);
   const fitted = await downloadedPng(page);
+  expect(unrecorded, 'Google Fonts requests with no recording: re-record them (e2e/recordedFonts.ts)').toEqual([]);
   expect(fitted.width).toBeGreaterThan(0);
   expect(await copiedPng(page, 'menu')).toEqual(fitted);
 
@@ -90,17 +95,19 @@ test('the copied picture is the downloaded PNG, at any zoom or display scaling',
     permissions: ['clipboard-read', 'clipboard-write'],
   });
   const scaled = await context.newPage();
-  await openNfa(scaled);
+  const scaledUnrecorded = await openNfa(scaled);
   expect(await downloadedPng(scaled)).toEqual(fitted);
+  expect(scaledUnrecorded, 'Google Fonts requests with no recording: re-record them (e2e/recordedFonts.ts)').toEqual([]);
   expect(await copiedPng(scaled, 'keys')).toEqual(fitted);
   await context.close();
 });
 
 test('exported pictures carry Geist, cut down to the characters drawn', async ({ page }) => {
-  await openNfa(page);
+  const unrecorded = await openNfa(page);
   const download = page.waitForEvent('download');
   await exportMenu(page, 'Export SVG');
   const svg = readFileSync(await (await download).path(), 'utf8');
+  expect(unrecorded, 'Google Fonts requests with no recording: re-record them (e2e/recordedFonts.ts)').toEqual([]);
   const face = /@font-face \{ font-family: 'Geist';[^}]*base64,([^)]+)\) format\('woff2'\); \}/.exec(
     svg,
   );

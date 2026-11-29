@@ -9,7 +9,7 @@ Nothing in progress: pick the next task from the list below.
 ## Next
 
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
-- [ ] `e2e/copy-image.spec.ts`'s two picture tests (`exported pictures carry Geist…`, `the copied picture is the downloaded PNG…`) fail under a full local e2e run (4+ workers) and pass alone: twice on 2026-11-28
+- [ ] Exports still fetch their fonts from Google Fonts, giving up after 4 s (`embedFont.ts`): a slow first request (as in the e2e flake below) silently gives that picture the system font, and offline exports always have it. Embedding the self-hosted `@fontsource` Latin 500 files instead (Geist 13 KB, Plex Mono 15 KB, against 2–3 KB subsets; no Greek file, so ε would need another source) would drop the network: Tomer's call
 
 - [ ] Once the certificate page is live, post a certificate on LinkedIn and check the link keeps its `#n=…&d=…` (the post's text link and its preview card), and that the editor doesn't turn `#n=…` in the pre-filled text into a hashtag; a LinkedIn message kept it on 2026-11-29. If a post drops it, the fallback (`?n=…`, GoatCounter skipped on that page, a README caveat) is Tomer's call
 
@@ -18,6 +18,10 @@ Nothing in progress: pick the next task from the list below.
 - [ ] Lessons for regex → DFA, TMs, and checking an automaton against a language, as those features land
 
 ## Done
+
+### The picture e2e tests no longer flake (2026-11-29)
+
+- [x] `copy-image.spec.ts`'s two picture tests failed in some full local e2e runs and passed alone. Cause: exports fetch their fonts live from Google Fonts and give up after 4 s; in a failing run's trace the first request got no answer in 4 s (a retry seconds later took 75 ms), so the SVG had no `@font-face` and the copied PNG (system font) wasn't the downloaded one (Geist). Holding Google's answer 4.5 s fails both every time. The spec now serves Google's answers from recordings (`e2e/recordedFonts.ts`, `e2e/fixtures/fonts/`; re-record with `RECORD_FONTS=1`) and fails with a clear message on a request it has none for. Three full runs at 8 workers passed
 
 ### A certificate for finishing every lesson (2026-11-29)
 

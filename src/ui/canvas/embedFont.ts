@@ -5,8 +5,9 @@
  * drawn (usually 2 to 3 KB each), as data URLs in the SVG's stylesheet: Geist for every label,
  * and IBM Plex Mono for the edge labels' symbols (its dotted 0 neither reads as O nor as ∅).
  * Geist gets the edge labels' characters too: Plex Mono has no ε, which falls back to Geist.
- * The page loads both from Google Fonts too, so the glyphs match the canvas. Offline, or when a
- * font can't be had in time, the picture keeps the system font for it, as before.
+ * The page self-hosts the same faces (`ui/fonts.ts`), so the glyphs match the canvas. Offline, or
+ * when a font can't be had in time, the picture keeps the system font for it, as before. (The
+ * e2e picture specs serve Google's answers from recordings: `e2e/recordedFonts.ts`.)
  */
 
 export const LABEL_FONT = 'Geist';
