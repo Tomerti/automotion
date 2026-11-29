@@ -101,7 +101,11 @@ JavaScript and drops the URL's `#…` part, so a static site can't show each use
   need a mouse and keyboard, so certificates are earned on computers, where `navigator.canShare`
   would open the OS share menu instead of LinkedIn). No PNG of the certificate is made.
 - **The certificate link:** `https://tomerti.github.io/automotion/certificate/#n=<name>&d=<YYYY-MM-DD>`
-  (URL-encoded). The hash never reaches a server or GoatCounter.
+  (URL-encoded). The hash never reaches a server or GoatCounter. Checked on 2026-11-29: an
+  AutoMotion `#a=…` share link clicked from a LinkedIn message kept its hash. Once the page is live,
+  check a real post too (its preview card as well as its text link). If a post drops the hash, the
+  fallback is `?n=…&d=…` with GoatCounter skipped on that page, and a README caveat; that's a new
+  decision for Tomer, not the builder's.
 
 ### The certificate page (`/automotion/certificate/`)
 
