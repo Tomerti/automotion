@@ -211,4 +211,15 @@ describe('RegexDialog', () => {
     expect(useRegexDialog.getState().open).toBe(false);
     expect(appStore.getState().automata).toHaveLength(0);
   });
+
+  it('a click or tap outside it leaves it open, with what was typed', async () => {
+    const user = userEvent.setup();
+    openDialog();
+    await user.type(screen.getByLabelText('Regex'), 'ab');
+    const backdrop = screen.getByTestId('modal-backdrop');
+    await user.pointer({ keys: '[MouseLeft]', target: backdrop });
+    await user.pointer({ keys: '[TouchA]', target: backdrop });
+    expect(useRegexDialog.getState().open).toBe(true);
+    expect(screen.getByLabelText('Regex')).toHaveValue('ab');
+  });
 });

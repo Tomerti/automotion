@@ -53,13 +53,9 @@ function RegexModal(): React.JSX.Element {
   };
 
   return (
-    <div
-      className="av-modal-backdrop"
-      data-testid="modal-backdrop"
-      onPointerDown={(e) => {
-        if (e.target === e.currentTarget) closeRegexDialog();
-      }}
-    >
+    // A click or tap outside the dialog doesn't close it, so a stray one never loses the regex
+    // being typed: Escape and the close button do.
+    <div className="av-modal-backdrop" data-testid="modal-backdrop">
       <div
         ref={dialogRef}
         className="av-modal av-regex"
