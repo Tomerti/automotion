@@ -11,7 +11,7 @@ import {
   saveCertificateName,
   SHARE_TEXT,
   todayIso,
-} from './certificate';
+} from './certificateData';
 
 afterEach(() => {
   vi.restoreAllMocks();

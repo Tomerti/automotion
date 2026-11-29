@@ -1,0 +1,11 @@
+/* The certificate scales with its container; its colours come from `.av-theme-light`. */
+.av-certificate {
+  width: 100%;
+  background: transparent;
+}
+
+.av-certificate svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
