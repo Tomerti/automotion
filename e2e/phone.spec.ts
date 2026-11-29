@@ -129,6 +129,12 @@ test('a phone builds a DFA from a regex on the empty canvas', async ({ page }) =
   await page.getByTestId('regex-input').fill('a|');
   expect(await fontPx('regex-caret')).toBe(await fontPx('regex-input'));
   await page.getByTestId('regex-input').fill('(a|b)*ab');
+  // A tap beside or above the dialog leaves it open, with the regex typed so far.
+  const dbox = (await dialog.boundingBox())!;
+  await page.touchscreen.tap(dbox.x / 2, dbox.y + dbox.height / 2);
+  await page.touchscreen.tap(dbox.x + dbox.width / 2, Math.max(1, dbox.y / 2));
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId('regex-input')).toHaveValue('(a|b)*ab');
   await page.getByTestId('regex-build').tap();
   await expect(dialog).toHaveCount(0);
   const size = page.viewportSize()!;

@@ -17,9 +17,10 @@ Nothing in progress: pick the next task from the list below.
 
 ## Done
 
-### A click outside the welcome leaves it open (2026-11-29)
+### A click outside the welcome or the regex dialog leaves it open (2026-11-29)
 
-- [x] A click (computer) or tap (phone) on the backdrop around the welcome closed it, so a stray one skipped the welcome unread and it never came back. The backdrop no longer dismisses it; Escape, the close button and Not now (Got it on a phone) still do. Other dialogs keep their backdrop dismissal. Checked by `WelcomeCard.test.tsx`, `e2e/tutorial.spec.ts` (mouse) and `e2e/phone.spec.ts` (tap, and a swipe on the backdrop)
+- [x] A click (computer) or tap (phone) on the backdrop around the welcome closed it, so a stray one skipped the welcome unread and it never came back. The backdrop no longer dismisses it; Escape, the close button and Not now (Got it on a phone) still do. Checked by `WelcomeCard.test.tsx`, `e2e/tutorial.spec.ts` (mouse) and `e2e/phone.spec.ts` (tap, and a swipe on the backdrop)
+- [x] The same for the From regex dialog ("Create a DFA from a regex"): a stray click or tap outside it no longer closes it and loses the regex typed so far; Escape and its close button still do. Checked by `RegexDialog.test.tsx`, `e2e/regex.spec.ts` (mouse) and `e2e/phone.spec.ts` (tap). The other dialogs keep their backdrop dismissal
 
 ### A swipe that starts in a popup leaves the page still on an iPhone (2026-11-28)
 
