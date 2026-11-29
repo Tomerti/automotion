@@ -15,6 +15,24 @@ const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
   color: ['--av-run', '--av-green', '--av-accent', '--av-highlighter'][i % 4]!,
 }));
 
+/** Confetti falling over a popup (`.av-finished`, which clips it). */
+export function Confetti(): React.JSX.Element {
+  return (
+    <div className="av-confetti" aria-hidden="true">
+      {CONFETTI.map((c, i) => (
+        <span
+          key={i}
+          style={{
+            left: `${c.left}%`,
+            animationDelay: `${c.delay}s`,
+            background: `var(${c.color})`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
  * The popup after Finish: well done, with a joke. Escape, the backdrop, the close button and the
  * button dismiss it.
@@ -65,18 +83,7 @@ export function FinishedCard({
         aria-label={title}
         tabIndex={-1}
       >
-        <div className="av-confetti" aria-hidden="true">
-          {CONFETTI.map((c, i) => (
-            <span
-              key={i}
-              style={{
-                left: `${c.left}%`,
-                animationDelay: `${c.delay}s`,
-                background: `var(${c.color})`,
-              }}
-            />
-          ))}
-        </div>
+        <Confetti />
         <header className="av-modal-head">
           <h2>{title}!</h2>
           <button

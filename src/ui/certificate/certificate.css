@@ -9,3 +9,52 @@
   width: 100%;
   height: auto;
 }
+
+/* The popup: as wide as the other dialogs (600 px), wider than the finish popup it replaces. */
+.av-modal.av-welcome.av-certificate-dialog {
+  width: min(600px, 100%);
+}
+.av-certificate-frame {
+  margin-top: 12px;
+  border-radius: 14px;
+  box-shadow: var(--av-shadow-float);
+  overflow: hidden;
+}
+.av-certificate-label {
+  display: block;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--av-ink-muted);
+}
+.av-certificate-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--av-ink);
+  background: var(--av-paper);
+  border: 1px solid var(--av-rule-strong);
+  border-radius: 8px;
+}
+/* iOS zooms in on focusing a box under 16 px. */
+@media (pointer: coarse) {
+  .av-certificate-input {
+    font-size: 16px;
+  }
+}
+.av-certificate-input:focus-visible {
+  outline: 2px solid var(--av-accent);
+  outline-offset: 1px;
+}
+.av-certificate-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--av-ink-muted);
+}
+.av-certificate-dialog .av-welcome-actions {
+  justify-content: flex-start;
+  margin-top: 18px;
+}
