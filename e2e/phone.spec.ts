@@ -213,9 +213,22 @@ test('a swipe on the phone welcome or around it leaves the page still', async ({
   );
   expect(await pageScroll(page)).toBe(0);
   expect(await welcome.boundingBox()).toEqual(box);
-  // On the backdrop beside it (last: a touch there dismisses the welcome, like a tap).
+  // On the backdrop beside it: the page stays still and the welcome stays open.
   await swipeUp(page, box.x / 2, box.y + box.height / 2);
   expect(await pageScroll(page)).toBe(0);
+  await expect(welcome).toBeVisible();
+});
+
+test('a tap beside the phone welcome leaves it open', async ({ page }) => {
+  await page.goto('./');
+  const welcome = page.getByRole('dialog', { name: 'Welcome' });
+  await expect(welcome).toBeVisible();
+  const box = (await welcome.boundingBox())!;
+  await page.touchscreen.tap(box.x / 2, box.y + box.height / 2);
+  await page.touchscreen.tap(box.x + box.width / 2, Math.max(1, box.y / 2));
+  await expect(welcome).toBeVisible();
+  await welcome.getByRole('button', { name: 'Got it' }).tap();
+  await expect(welcome).toBeHidden();
 });
 
 test.describe('on a small phone', () => {

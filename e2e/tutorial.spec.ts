@@ -45,6 +45,18 @@ async function run(page: Page, word: string, accepted: boolean): Promise<void> {
   await expect(page.getByTestId('verdict')).toHaveAttribute('data-accepted', String(accepted));
 }
 
+test('a click outside the welcome leaves it open', async ({ page }) => {
+  await page.goto('./');
+  const welcome = page.getByRole('dialog', { name: 'Welcome' });
+  await expect(welcome).toBeVisible();
+  const box = (await welcome.boundingBox())!;
+  await page.mouse.click(box.x / 2, box.y + box.height / 2);
+  await page.mouse.click(box.x + box.width / 2, box.y / 2);
+  await expect(welcome).toBeVisible();
+  await welcome.getByRole('button', { name: 'Not now' }).click();
+  await expect(welcome).toBeHidden();
+});
+
 test('the first visit offers the tutorial, which walks through building and changing a DFA', async ({
   page,
 }) => {

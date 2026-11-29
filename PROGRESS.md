@@ -17,6 +17,10 @@ Nothing in progress: pick the next task from the list below.
 
 ## Done
 
+### A click outside the welcome leaves it open (2026-11-29)
+
+- [x] A click (computer) or tap (phone) on the backdrop around the welcome closed it, so a stray one skipped the welcome unread and it never came back. The backdrop no longer dismisses it; Escape, the close button and Not now (Got it on a phone) still do. Other dialogs keep their backdrop dismissal. Checked by `WelcomeCard.test.tsx`, `e2e/tutorial.spec.ts` (mouse) and `e2e/phone.spec.ts` (tap, and a swipe on the backdrop)
+
 ### A swipe that starts in a popup leaves the page still on an iPhone (2026-11-28)
 
 - [x] After the fix below, a swipe starting inside the welcome still moved the page on a phone. WebKit (every iOS browser) ignores `overscroll-behavior` on a box with nothing to scroll, and the welcome fits most phones, so the swipe went on to the page; `touch-action: none` stops at the dialog, a scroll box of its own. While any dialog is open, `keepPageStill` (`shell/keepPageStill.ts`, from `useModalDialog`) cancels each touch move that nothing under the finger can scroll its way: a dialog taller than the screen still scrolls, to its end and back. Two-finger pinches and sideways drags in text boxes stay the browser's. Chromium can't drag a finger on WebKit, so `e2e/phone.spec.ts` checks that these swipes are cancelled

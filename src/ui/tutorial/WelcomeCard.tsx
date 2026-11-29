@@ -23,8 +23,9 @@ const PHONE_CAN: { what: string; can: boolean }[] = [
 
 /**
  * The first visit's welcome: an offer of the tutorial, centred over the canvas (in line with the
- * run pill, covering the empty canvas's hint). Escape, the backdrop, the close button and Not now
- * dismiss it. Under the demo, a switch picks the theme (the top bar's theme menu does the same),
+ * run pill, covering the empty canvas's hint). Escape, the close button and Not now (Got it on a
+ * phone) dismiss it; a click or tap outside it doesn't, so a stray one can't skip the welcome
+ * unread. Under the demo, a switch picks the theme (the top bar's theme menu does the same),
  * restyling the demo as you choose.
  */
 export function WelcomeCard({
@@ -39,13 +40,7 @@ export function WelcomeCard({
   const touchOnly = useTouchOnly();
 
   return (
-    <div
-      className="av-modal-backdrop av-welcome-backdrop"
-      data-testid="modal-backdrop"
-      onPointerDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
+    <div className="av-modal-backdrop av-welcome-backdrop" data-testid="modal-backdrop">
       <div
         ref={dialogRef}
         className="av-modal av-welcome"
