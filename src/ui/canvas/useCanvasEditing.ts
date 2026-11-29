@@ -25,6 +25,7 @@ import type { Selection, Viewport } from '../../store/types';
 import { deferPaste, systemClipboardMayBeNewer } from '../shell/pasteLatex';
 import { isCtrlLetter, shortcutLetter } from '../shell/shortcut';
 import { toast } from '../shell/toastStore';
+import { isTouchOnly } from '../shell/touch';
 import type { MenuItem } from './ContextMenu';
 import {
   autoBend,
@@ -774,7 +775,9 @@ export function useCanvasEditing(automaton: Automaton, viewport: Viewport) {
     const transitionId = edgeEl?.getAttribute('data-transition-id');
     if (stateId) openRename(stateId);
     else if (edgeEl && transitionId) openEdgeEdit(transitionId, edgeEl);
-    else edit((a) => addState(a, p));
+    // A phone's double tap fires dblclick too, but a phone has no way to delete the state it
+    // would add: building by hand needs a computer (the empty canvas says so).
+    else if (!isTouchOnly()) edit((a) => addState(a, p));
   };
 
   const onContextMenu = (e: React.MouseEvent<SVGSVGElement>): void => {
