@@ -11,8 +11,6 @@ Nothing in progress: pick the next task from the list below.
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
 - [ ] `e2e/copy-image.spec.ts`'s two picture tests (`exported pictures carry Geist…`, `the copied picture is the downloaded PNG…`) fail under a full local e2e run (4+ workers) and pass alone: twice on 2026-11-28
 
-- [ ] Once the certificate page is live, post a certificate on LinkedIn and check the link keeps its `#n=…&d=…` (the post's text link and its preview card), and that the editor doesn't turn `#n=…` in the pre-filled text into a hashtag; a LinkedIn message kept it on 2026-11-29. If a post drops it, the fallback (`?n=…`, GoatCounter skipped on that page, a README caveat) is Tomer's call
-
 ## Ideas (later)
 
 - [ ] Lessons for regex → DFA, TMs, and checking an automaton against a language, as those features land
@@ -26,6 +24,7 @@ Nothing in progress: pick the next task from the list below.
 - [x] The Basics finish popup says "Finish all seven lessons to earn a certificate." until it's earned; once every lesson is finished the Lessons tab has View your certificate
 - [x] Two new GoatCounter events, `certificate` and `certificate-share`, never the name
 - [x] Tab in a dialog skips a disabled button (`useModalDialog`): with Share disabled, Tab stayed on the name box, so Back to building was out of reach (the From regex dialog's disabled Create DFA did the same)
+- [x] Checked live by posting a certificate on LinkedIn (Tomer, 2026-11-29): the post works as designed, so the `?n=…` fallback isn't needed
 
 ### A click outside the welcome or the regex dialog leaves it open (2026-11-29)
 
