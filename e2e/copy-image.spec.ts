@@ -96,16 +96,28 @@ test('the copied picture is the downloaded PNG, at any zoom or display scaling',
   await context.close();
 });
 
-test('exported pictures carry Geist, cut down to the characters drawn', async ({ page }) => {
+test('exported pictures carry Geist, only the scripts drawn, from the site itself', async ({
+  page,
+  baseURL,
+}) => {
+  const site = new URL(baseURL!).host;
+  const elsewhere: string[] = [];
+  page.on('request', (r) => {
+    if (new URL(r.url()).host !== site) elsewhere.push(r.url());
+  });
   await openNfa(page);
   const download = page.waitForEvent('download');
   await exportMenu(page, 'Export SVG');
   const svg = readFileSync(await (await download).path(), 'utf8');
+  // The fonts are the page's own files: nothing goes to Google Fonts or anywhere else.
+  expect(elsewhere).toEqual([]);
   const face = /@font-face \{ font-family: 'Geist';[^}]*base64,([^)]+)\) format\('woff2'\); \}/.exec(
     svg,
   );
   expect(face).not.toBeNull();
-  // A subset, not the whole font.
+  // The labels are Latin: one file per font (Geist's Latin file is 13 KB), not every script.
+  expect(svg.match(/font-family: 'Geist'; font-style/g)).toHaveLength(1);
+  expect(svg.match(/font-family: 'IBM Plex Mono'; font-style/g)).toHaveLength(1);
   expect(face![1]!.length).toBeLessThan(20_000);
 
   // Drawn as an image (as for the PNG), the embedded font is used: without it, other pixels.

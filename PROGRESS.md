@@ -9,13 +9,17 @@ Nothing in progress: pick the next task from the list below.
 ## Next
 
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
-- [ ] `e2e/copy-image.spec.ts`'s two picture tests (`exported pictures carry Geist…`, `the copied picture is the downloaded PNG…`) fail under a full local e2e run (4+ workers) and pass alone: twice on 2026-11-28
 
 ## Ideas (later)
 
 - [ ] Lessons for regex → DFA, TMs, and checking an automaton against a language, as those features land
 
 ## Done
+
+### Exports embed the site's own fonts, not Google Fonts (2026-11-29)
+
+- [x] `copy-image.spec.ts`'s two picture tests failed in some full local e2e runs and passed alone. Cause: exports fetched their fonts live from Google Fonts (cut down to the characters drawn) and gave up after 4 s; in a failing run's trace the first request got no answer in 4 s (a retry seconds later took 75 ms), so the SVG had no `@font-face` and the copied PNG (system font) wasn't the downloaded one (Geist). Holding Google's answer 4.5 s failed both every time. Real users had it too: a slow first request gave that picture the system font, offline exports always had it, and the labels' characters went to Google
+- [x] Exports now embed the page's self-hosted `@fontsource` files (`embedFont.ts`, `FONT_FILES`): only the scripts the labels draw, each with its `unicode-range` (Latin labels: Geist's Latin file, 13 KB, and Plex Mono's, 15 KB, against 2–3 KB before). They are the files the page preloads, so usually come from the browser's cache. Neither font has Greek, from Google or self-hosted: ε was and stays in the system font, on the canvas too. e2e checks an export asks nothing of any other site; three full runs at 8 workers passed
 
 ### A certificate for finishing every lesson (2026-11-29)
 
