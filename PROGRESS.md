@@ -9,7 +9,6 @@ Nothing in progress: pick the next task from the list below.
 ## Next
 
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
-- [ ] Exports still fetch their fonts from Google Fonts, giving up after 4 s (`embedFont.ts`): a slow first request (as in the e2e flake below) silently gives that picture the system font, and offline exports always have it. Embedding the self-hosted `@fontsource` Latin 500 files instead (Geist 13 KB, Plex Mono 15 KB, against 2–3 KB subsets; no Greek file, so ε would need another source) would drop the network: Tomer's call
 
 ## Ideas (later)
 
@@ -17,9 +16,10 @@ Nothing in progress: pick the next task from the list below.
 
 ## Done
 
-### The picture e2e tests no longer flake (2026-11-29)
+### Exports embed the site's own fonts, not Google Fonts (2026-11-29)
 
-- [x] `copy-image.spec.ts`'s two picture tests failed in some full local e2e runs and passed alone. Cause: exports fetch their fonts live from Google Fonts and give up after 4 s; in a failing run's trace the first request got no answer in 4 s (a retry seconds later took 75 ms), so the SVG had no `@font-face` and the copied PNG (system font) wasn't the downloaded one (Geist). Holding Google's answer 4.5 s fails both every time. The spec now serves Google's answers from recordings (`e2e/recordedFonts.ts`, `e2e/fixtures/fonts/`; re-record with `RECORD_FONTS=1`) and fails with a clear message on a request it has none for. Three full runs at 8 workers passed
+- [x] `copy-image.spec.ts`'s two picture tests failed in some full local e2e runs and passed alone. Cause: exports fetched their fonts live from Google Fonts (cut down to the characters drawn) and gave up after 4 s; in a failing run's trace the first request got no answer in 4 s (a retry seconds later took 75 ms), so the SVG had no `@font-face` and the copied PNG (system font) wasn't the downloaded one (Geist). Holding Google's answer 4.5 s failed both every time. Real users had it too: a slow first request gave that picture the system font, offline exports always had it, and the labels' characters went to Google
+- [x] Exports now embed the page's self-hosted `@fontsource` files (`embedFont.ts`, `FONT_FILES`): only the scripts the labels draw, each with its `unicode-range` (Latin labels: Geist's Latin file, 13 KB, and Plex Mono's, 15 KB, against 2–3 KB before). They are the files the page preloads, so usually come from the browser's cache. Neither font has Greek, from Google or self-hosted: ε was and stays in the system font, on the canvas too. e2e checks an export asks nothing of any other site; three full runs at 8 workers passed
 
 ### A certificate for finishing every lesson (2026-11-29)
 
