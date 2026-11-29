@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in AutoMotion doesn't work as it should.
+title: '[Bug]: '
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the automaton below
+        2. Press Minimize
+        3. …
+  - type: input
+    id: automaton
+    attributes:
+      label: Link to the automaton
+      description: Filled in by AutoMotion when you include it. You can also make one with Share link.
+  - type: input
+    id: version
+    attributes:
+      label: AutoMotion version
+  - type: input
+    id: browser
+    attributes:
+      label: Browser

@@ -162,6 +162,14 @@ export const CloseIcon = (): React.JSX.Element => (
   </Icon>
 );
 
+/** A speech bubble: Send feedback. */
+export const FeedbackIcon = (): React.JSX.Element => (
+  <Icon>
+    <path d="M5 3.75h10A2.25 2.25 0 0 1 17.25 6v6A2.25 2.25 0 0 1 15 14.25H9.5L6 17v-2.75H5A2.25 2.25 0 0 1 2.75 12V6A2.25 2.25 0 0 1 5 3.75Z" />
+    <path d="M6.75 7.75h6.5M6.75 10.5h4" />
+  </Icon>
+);
+
 /** The GitHub mark as an outline; path from Lucide (ISC), scaled down from its 24-unit grid. */
 export const GitHubIcon = (): React.JSX.Element => (
   <Icon>

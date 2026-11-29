@@ -120,6 +120,10 @@ typed or named. `store/` and `ui/` may import it, `core/` and `layout/` don't. T
 - `player/`: the generic `TracePlayer` plus one view per trace kind (`TraceView` switches on `kind`).
 - `shell/`: top bar, history bar, dock, dialogs, import/export. Confirmations use `askConfirm()`
   (`confirmStore.ts`), never `window.confirm`. `regexDialogStore.ts` opens the From regex dialog.
+  `FeedbackMenu` (Report a bug → `BugReportDialog`, Suggest an idea) and the crash screen's Report this
+  bug open GitHub issue forms through `feedback.ts`, whose query fields are the `id`s in
+  `.github/ISSUE_TEMPLATE/*.yml` (`feedback.test.ts` checks them). The dialog builds the automaton's
+  share link as it opens: Safari blocks a `window.open` that follows an `await`.
   Every modal goes through `useModalDialog`, which also turns on `keepPageStill`: while it is open,
   a touch move that nothing under the finger can scroll is cancelled, so an iPhone never drags the
   page under a popup (WebKit ignores `overscroll-behavior` on a box with nothing to scroll).

@@ -48,4 +48,22 @@ describe('ErrorBoundary', () => {
     expect(JSON.parse(text).automata).toHaveLength(1);
     expect(console.error).toHaveBeenCalled();
   });
+
+  it('Report this bug opens the bug template', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Report this bug' }));
+    expect(open).toHaveBeenCalledTimes(1);
+    const [url, target, features] = open.mock.calls[0] ?? [];
+    const params = new URL(String(url)).searchParams;
+    expect(params.get('template')).toBe('bug.yml');
+    expect(params.has('automaton')).toBe(false);
+    expect([target, features]).toEqual(['_blank', 'noopener']);
+    expect(screen.getByRole('button', { name: 'Export your data' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+  });
 });

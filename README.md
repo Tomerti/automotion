@@ -124,6 +124,8 @@ Press **?** in the app to see every control.
 - **Anonymous counts.** The site counts visits, runs, conversions, minimizations, DFAs built from
   a regex, lessons started and finished, and certificates shown and shared with
   [GoatCounter](https://www.goatcounter.com): no cookies, and nothing you type or draw is sent.
+- **Feedback.** **Send feedback** (the speech bubble in the top bar) opens an issue on GitHub. A
+  bug report includes a link to your automaton only if you leave its box ticked.
 - **Your certificate's name** stays in your browser too, except inside the link you choose to
   share (after the `#`, which no server sees).
 - **Phones** can build an automaton from a regex, open share links and run words; drawing by hand
@@ -154,8 +156,8 @@ npm run build      # type-check and build into dist/
   compiles the exported LaTeX with pdflatex, and deploys `master` to GitHub Pages when all pass.
 - **Logo and screenshots** are in `docs/brand` and `docs/screenshots`;
   [docs/brand](docs/brand) explains how to regenerate both.
-- **What's next** is tracked in [PROGRESS.md](PROGRESS.md). Found a bug or have an idea?
-  [Open an issue](https://github.com/Tomerti/automotion/issues).
+- **What's next** is tracked in [PROGRESS.md](PROGRESS.md). Found a bug or have an idea? Use
+  **Send feedback** in the app, or [open an issue](https://github.com/Tomerti/automotion/issues).
 
 ## License
 

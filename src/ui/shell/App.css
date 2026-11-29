@@ -10,6 +10,8 @@
   --av-history-w: 220px;
   display: grid;
   height: 100%;
+  /* The column is the window's width, never the top bar's content: a long name is cut short. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
 }
 
@@ -120,8 +122,12 @@ a.av-icon-button {
 .av-menu .av-menu-danger {
   color: var(--av-red);
 }
-.av-theme-menu {
+.av-theme-menu,
+.av-feedback-menu {
   min-width: 150px;
+}
+.av-feedback-menu [role='menuitem'] {
+  white-space: nowrap;
 }
 .av-theme-check {
   display: inline-flex;
@@ -167,6 +173,7 @@ a.av-icon-button {
   gap: 6px;
 }
 .av-topbar-end {
+  flex: none; /* the tools keep their room; the name gives way */
   gap: 8px;
 }
 
@@ -1002,6 +1009,27 @@ input.av-switcher-input {
 .av-confirm-note {
   margin: 0;
 }
+/* Report a bug (BugReportDialog.tsx): the "Include a link to …" box. */
+.av-bug-report-include {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 14px;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.av-bug-report-long {
+  margin: 6px 0 0 24px;
+  font-size: 12.5px;
+  color: var(--av-ink-muted);
+}
+.av-bug-report-include input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+}
 .av-confirm-actions {
   display: flex;
   gap: 8px;
@@ -1289,6 +1317,11 @@ kbd {
   }
   .av-switcher-name {
     max-width: 52vw;
+  }
+  /* Takes only what theme, help, feedback and GitHub leave: a long name is cut short, rather
+     than pushing them onto a row of their own. */
+  .av-topbar-start {
+    flex: 1 1 0;
   }
   /*
    * Name, theme and help share the first row; the tools take the second (wrapping rather
