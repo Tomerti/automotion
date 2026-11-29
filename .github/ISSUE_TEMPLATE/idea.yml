@@ -1,0 +1,23 @@
+name: Idea
+description: Suggest something AutoMotion could do.
+title: '[Idea]: '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it help with?
+  - type: input
+    id: version
+    attributes:
+      label: AutoMotion version
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
