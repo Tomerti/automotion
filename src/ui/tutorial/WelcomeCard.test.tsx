@@ -73,6 +73,17 @@ it('Not now and Escape close it without a tutorial', async () => {
   expect(welcome()).toBeNull();
 });
 
+it('stays open when a click or tap lands outside it', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  const backdrop = welcome()!.parentElement!;
+  expect(backdrop).toHaveAttribute('data-testid', 'modal-backdrop');
+  await user.pointer({ keys: '[MouseLeft]', target: backdrop });
+  await user.pointer({ keys: '[TouchA]', target: backdrop });
+  expect(welcome()).not.toBeNull();
+  expect(localStorage.getItem(SEEN_HELP_KEY)).toBeNull();
+});
+
 it('picks the theme, like the top bar theme menu, without closing', async () => {
   const user = userEvent.setup();
   render(<App />);

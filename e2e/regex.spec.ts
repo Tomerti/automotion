@@ -29,6 +29,20 @@ test('the empty canvas hint opens the same dialog', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Create a DFA from a regex' })).toBeVisible();
 });
 
+test('a click outside the dialog leaves it open, with the regex typed so far', async ({ page }) => {
+  await openApp(page, { clear: true });
+  await openRegexDialog(page);
+  const dialog = page.getByRole('dialog', { name: 'Create a DFA from a regex' });
+  await page.getByTestId('regex-input').fill('(a|b)*');
+  const box = (await dialog.boundingBox())!;
+  await page.mouse.click(box.x / 2, box.y + box.height / 2);
+  await page.mouse.click(box.x + box.width / 2, box.y / 2);
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId('regex-input')).toHaveValue('(a|b)*');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
 test('a parse error is shown in the dialog', async ({ page }) => {
   await openApp(page, { clear: true });
   await openRegexDialog(page);
