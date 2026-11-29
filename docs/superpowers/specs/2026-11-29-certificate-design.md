@@ -73,8 +73,11 @@ JavaScript and drops the URL's `#…` part, so a static site can't show each use
   all seven. Here's your certificate.", the certificate, then the name box. Confetti and fanfare as
   now.
 - Later finishes (going over a lesson again) show the ordinary lesson popup.
+- A click or tap outside the popup leaves it open (like the welcome and From regex since PR #102):
+  it holds a name being typed and shows once. Escape, the close button and Back to building close it.
 - **Getting back to it:** once every lesson is finished, the Controls dialog's Lessons tab shows a
-  **View your certificate** button that opens the same popup (without confetti).
+  **View your certificate** button that opens the same popup without confetti, titled "Your
+  certificate" and without the "You finished all seven" line.
 - **The teaser:** the Basics finish popup adds one line under its joke, "Finish all seven lessons to
   earn a certificate.", while the set isn't complete. (A popup line, not a persistent hint.)
 
