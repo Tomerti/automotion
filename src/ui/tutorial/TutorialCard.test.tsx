@@ -763,4 +763,27 @@ describe('a lesson other than Basics', () => {
     expect(screen.queryByTestId('next-lesson')).toBeNull();
     expect(screen.getByRole('button', { name: 'See the lessons' })).toBeInTheDocument();
   });
+
+  it('the tutorial popup teases the certificate until every lesson is done', () => {
+    render(<FinishedCard lesson={BASICS} onClose={() => {}} />);
+    expect(screen.getByTestId('certificate-teaser')).toHaveTextContent(
+      'Finish all seven lessons to earn a certificate.',
+    );
+  });
+
+  it('a lesson popup has no teaser', () => {
+    render(<FinishedCard lesson={TEST_LESSON} onClose={() => {}} />);
+    expect(screen.queryByTestId('certificate-teaser')).toBeNull();
+  });
+});
+
+describe('the certificate in the app', () => {
+  it('finishing the last lesson opens the certificate popup instead of the lesson one', () => {
+    for (const l of LESSONS) if (l.id !== 'share') markLessonFinished(l.id);
+    render(<App />);
+    act(() => startLesson('share'));
+    act(() => finishLesson());
+    expect(screen.getByRole('dialog', { name: 'All lessons complete!' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Lesson complete' })).toBeNull();
+  });
 });

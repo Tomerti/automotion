@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetAppStore } from '../../store/store';
 import App from './App';
 import { LESSONS_DONE_KEY, markLessonFinished } from '../tutorial/lessonsDone';
-import { endLesson } from '../tutorial/tutorialStore';
+import { LESSON_IDS } from '../tutorial/engine';
+import { closeCertificate, endLesson } from '../tutorial/tutorialStore';
 import { SEEN_HELP_KEY } from './help';
 
 const dialog = () => screen.queryByRole('dialog', { name: 'Controls' });
@@ -195,5 +196,28 @@ describe('Controls popup', () => {
     await user.click(within(dialog()!).getByRole('tab', { name: 'Lessons' }));
     expect(within(dialog()!).getByText('Lessons need a mouse and keyboard.')).toBeInTheDocument();
     expect(within(dialog()!).getByTestId('lesson-basics')).toBeDisabled();
+  });
+});
+
+describe('the certificate on the Lessons tab', () => {
+  afterEach(() => closeCertificate());
+
+  it('offers View your certificate once every lesson is finished, and opens it', async () => {
+    for (const id of LESSON_IDS) markLessonFinished(id);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Controls' }));
+    await user.click(within(dialog()!).getByRole('tab', { name: 'Lessons' }));
+    await user.click(within(dialog()!).getByTestId('view-certificate'));
+    expect(dialog()).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Your certificate' })).toBeInTheDocument();
+  });
+
+  it('has no certificate button before that', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Controls' }));
+    await user.click(within(dialog()!).getByRole('tab', { name: 'Lessons' }));
+    expect(within(dialog()!).queryByTestId('view-certificate')).toBeNull();
   });
 });

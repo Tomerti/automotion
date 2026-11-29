@@ -18,6 +18,11 @@ export function finishedLessons(): LessonId[] {
   }
 }
 
+/** Every lesson is finished (`done`, or the saved list): the certificate is earned. */
+export function allLessonsFinished(done: readonly LessonId[] = finishedLessons()): boolean {
+  return LESSON_IDS.every((id) => done.includes(id));
+}
+
 /** Remember `id` as finished (best effort: storage may be blocked or full). */
 export function markLessonFinished(id: LessonId): void {
   try {

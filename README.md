@@ -62,6 +62,8 @@ Press **?** in the app to see every control.
   you can't break: **Arrange**, **NFAs**, **ε-moves**, **Convert NFA → DFA**, **Minimize a DFA** and
   **Share and export**. Those with a run or walkthrough pause at the moment they explain, and finished ones get a ✓.
 - **Find them again** whenever you like: press **?** and open the **Lessons** tab.
+- **Earn a certificate.** Finish all seven and you get a certificate with your name on it, which
+  **Share on LinkedIn** turns into a post linking to it.
 
 ### Build and arrange
 
@@ -120,8 +122,10 @@ Press **?** in the app to see every control.
 - **Your work stays in your browser.** There is no server and no account. Clearing your
   browser's site data deletes your automata, so use **Export all** to keep a copy.
 - **Anonymous counts.** The site counts visits, runs, conversions, minimizations, DFAs built from
-  a regex, and lessons started and finished with [GoatCounter](https://www.goatcounter.com): no
-  cookies, and nothing you type or draw is sent.
+  a regex, lessons started and finished, and certificates shown and shared with
+  [GoatCounter](https://www.goatcounter.com): no cookies, and nothing you type or draw is sent.
+- **Your certificate's name** stays in your browser too, except inside the link you choose to
+  share (after the `#`, which no server sees).
 - **Phones** can build an automaton from a regex, open share links and run words; drawing by hand
   needs a mouse and keyboard.
 

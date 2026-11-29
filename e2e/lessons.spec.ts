@@ -273,6 +273,56 @@ test('the Share lesson shares a link, copies the picture, copies LaTeX and finis
   page,
 }) => {
   await openApp(page, { clear: true });
+  await walkShareLesson(page);
+  const popup = page.getByRole('dialog', { name: 'Lesson complete' });
+  await popup.getByRole('button', { name: 'Back to building' }).click();
+  await page.keyboard.press('?');
+  const guide = page.getByRole('dialog', { name: 'Controls' });
+  await guide.getByRole('tab', { name: 'Lessons' }).click();
+  await expect(guide.getByTestId('lesson-share')).toContainText('✓');
+});
+
+test('finishing the last lesson earns the certificate, and Share opens LinkedIn', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'automotion:lessons-done',
+      JSON.stringify(['basics', 'arrange', 'nfa', 'epsilon', 'convert', 'minimize']),
+    );
+    // Not off to linkedin.com from a test: remember where Share would go.
+    window.open = (url?: string | URL) => {
+      (window as unknown as { opened: string }).opened = String(url);
+      return null;
+    };
+  });
+  await openApp(page);
+  await walkShareLesson(page);
+  const popup = page.getByRole('dialog', { name: 'All lessons complete!' });
+  await expect(popup.getByTestId('certificate')).toBeVisible();
+  await expect(popup.getByTestId('certificate-share')).toBeDisabled();
+  await popup.getByLabel('Name on the certificate').fill('Dana Cohen');
+  await expect(popup.getByTestId('certificate-name')).toHaveText('Dana Cohen');
+  await popup.getByTestId('certificate-share').click();
+  const opened = new URL(
+    await page.evaluate(() => (window as unknown as { opened: string }).opened),
+  );
+  expect(opened.hostname).toBe('www.linkedin.com');
+  expect(opened.searchParams.get('text')).toContain(
+    'https://tomerti.github.io/automotion/certificate/#n=Dana%20Cohen&d=',
+  );
+  await popup.getByRole('button', { name: 'Back to building' }).click();
+  await page.keyboard.press('?');
+  const guide = page.getByRole('dialog', { name: 'Controls' });
+  await guide.getByRole('tab', { name: 'Lessons' }).click();
+  await guide.getByTestId('view-certificate').click();
+  await expect(
+    page.getByRole('dialog', { name: 'Your certificate' }).getByTestId('certificate-name'),
+  ).toHaveText('Dana Cohen');
+});
+
+/** Start the Share lesson from the Lessons tab and walk it to its Finish. */
+async function walkShareLesson(page: Page): Promise<void> {
   await page.keyboard.press('?');
   const guide = page.getByRole('dialog', { name: 'Controls' });
   await guide.getByRole('tab', { name: 'Lessons' }).click();
@@ -301,12 +351,7 @@ test('the Share lesson shares a link, copies the picture, copies LaTeX and finis
   await at(4);
 
   await card.getByRole('button', { name: 'Finish' }).click();
-  const popup = page.getByRole('dialog', { name: 'Lesson complete' });
-  await popup.getByRole('button', { name: 'Back to building' }).click();
-  await page.keyboard.press('?');
-  await guide.getByRole('tab', { name: 'Lessons' }).click();
-  await expect(guide.getByTestId('lesson-share')).toContainText('✓');
-});
+}
 
 test('the Arrange lesson walks Tidy and every arranging gesture, and finishes', async ({
   page,

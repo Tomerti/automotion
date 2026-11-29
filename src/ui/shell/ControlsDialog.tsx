@@ -3,8 +3,8 @@ import { GestureChip } from './GestureChip';
 import type { Gesture } from './GestureChip';
 import type { LessonId } from '../tutorial/engine';
 import { LESSONS } from '../tutorial/lessons';
-import { finishedLessons } from '../tutorial/lessonsDone';
-import { useTutorial } from '../tutorial/tutorialStore';
+import { allLessonsFinished, finishedLessons } from '../tutorial/lessonsDone';
+import { openCertificate, useTutorial } from '../tutorial/tutorialStore';
 import { CloseIcon } from './icons';
 import { useTouchOnly } from './touch';
 import { useModalDialog } from './useModalDialog';
@@ -288,6 +288,20 @@ export function ControlsDialog({
                 </li>
               ))}
             </ul>
+            {allLessonsFinished(done) && (
+              <button
+                type="button"
+                className="av-go av-view-certificate"
+                data-testid="view-certificate"
+                data-focus-stop
+                onClick={() => {
+                  onClose();
+                  openCertificate();
+                }}
+              >
+                View your certificate
+              </button>
+            )}
           </div>
         </div>
       </div>

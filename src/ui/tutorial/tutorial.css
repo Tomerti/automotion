@@ -628,6 +628,12 @@
   font-size: 15px;
   line-height: 1.5;
 }
+/* After the tutorial: what all the lessons lead to. */
+.av-finished-teaser {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--av-ink-muted);
+}
 /* On the actions, so every finish popup has the same room. */
 .av-finished .av-welcome-actions {
   margin-top: 18px;
