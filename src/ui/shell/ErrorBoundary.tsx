@@ -2,6 +2,7 @@ import { Component } from 'react';
 import { serialize } from '../../persistence/fileFormat';
 import { appStore } from '../../store/store';
 import { downloadText } from './download';
+import { bugReportUrl } from './feedback';
 
 interface State {
   crashed: boolean;
@@ -38,6 +39,10 @@ export class ErrorBoundary extends Component<{ children: React.ReactNode }, Stat
         </button>
         <button type="button" onClick={() => location.reload()}>
           Reload
+        </button>
+        {/* No dialog or automaton link here: the app is broken, and Export is right beside it. */}
+        <button type="button" onClick={() => window.open(bugReportUrl(), '_blank', 'noopener')}>
+          Report this bug
         </button>
       </div>
     );
