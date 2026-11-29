@@ -15,7 +15,8 @@ import { askConfirm } from '../shell/confirmStore';
 import { advance, lessonSteps, ownsId, pacingStep } from './engine';
 import type { Lesson, LessonAction, LessonId, TutorialContext } from './engine';
 import { lessonById } from './lessons';
-import { isLessonId, markLessonFinished } from './lessonsDone';
+import { ensureCertificateDate } from '../certificate/certificateData';
+import { allLessonsFinished, isLessonId, markLessonFinished } from './lessonsDone';
 
 export interface TutorialState {
   active: boolean;
@@ -52,6 +53,11 @@ export interface TutorialState {
   blockedSeen: number;
   /** The lesson finished just now: the congratulations popup is open. */
   celebrating: Lesson | null;
+  /**
+   * The certificate popup: `earned` by the finish that completed every lesson (it replaces the
+   * congratulations popup), `view` when reopened from the Lessons tab.
+   */
+  certificate: 'earned' | 'view' | null;
 }
 
 const NOTHING: ReadonlySet<string> = new Set();
@@ -70,6 +76,7 @@ const OFF: TutorialState = {
   tidied: undefined,
   blockedSeen: 0,
   celebrating: null,
+  certificate: null,
 };
 
 export const tutorialStore: StoreApi<TutorialState> = createStore<TutorialState>()(() => OFF);
@@ -345,11 +352,13 @@ function removeAutomata(ids: readonly string[]): void {
 /**
  * Finish from the closing card: the run or walkthrough that ended the lesson closes, back to
  * editing, and the congratulations popup opens. A lesson leaves nothing behind: its automata are
- * removed, leaving the user's own, or a blank Untitled.
+ * removed, leaving the user's own, or a blank Untitled. The finish that completes every lesson
+ * opens the certificate instead of the congratulations popup.
  */
 export function finishLesson(): void {
   const { owned, lesson } = tutorialStore.getState();
   endLesson();
+  const wasComplete = allLessonsFinished();
   if (lesson && isLessonId(lesson.id)) {
     markLessonFinished(lesson.id);
     track(`lesson-${lesson.id}-finish`);
@@ -357,12 +366,26 @@ export function finishLesson(): void {
   const app = appStore.getState();
   if (app.trace && ownsId(owned, app.trace)) app.closeTrace();
   removeAutomata(owned);
-  tutorialStore.setState({ celebrating: lesson });
+  if (!wasComplete && allLessonsFinished()) {
+    ensureCertificateDate();
+    tutorialStore.setState({ certificate: 'earned', celebrating: null });
+  } else {
+    tutorialStore.setState({ celebrating: lesson });
+  }
   playFanfareSound();
 }
 
 export function closeCelebration(): void {
   tutorialStore.setState({ celebrating: null });
+}
+
+/** Reopen the certificate (the Lessons tab, once every lesson is finished). */
+export function openCertificate(): void {
+  tutorialStore.setState({ certificate: 'view' });
+}
+
+export function closeCertificate(): void {
+  tutorialStore.setState({ certificate: null });
 }
 
 /**

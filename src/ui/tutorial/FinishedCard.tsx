@@ -4,7 +4,7 @@ import { useModalDialog } from '../shell/useModalDialog';
 import { CHEERS } from './cheers';
 import type { Lesson } from './engine';
 import { nextLesson } from './lessons';
-import { finishedLessons } from './lessonsDone';
+import { allLessonsFinished, finishedLessons } from './lessonsDone';
 import { requestLesson } from './tutorialStore';
 import './tutorial.css';
 
@@ -54,6 +54,8 @@ export function FinishedCard({
   // After the tutorial the lessons are pointed to, not started: they're there when wanted.
   const [next] = useState(() => (tutorial ? null : nextLesson([...finishedLessons(), lesson.id])));
   const title = tutorial ? 'Tutorial complete' : 'Lesson complete';
+  // The tutorial points to the certificate the lessons lead to, until it is earned.
+  const [teaser] = useState(() => tutorial && !allLessonsFinished());
   const seeLessons = (
     <button
       type="button"
@@ -100,6 +102,11 @@ export function FinishedCard({
         <p className="av-finished-cheer" data-testid="tutorial-cheer">
           {cheer}
         </p>
+        {teaser && (
+          <p className="av-finished-teaser" data-testid="certificate-teaser">
+            Finish all seven lessons to earn a certificate.
+          </p>
+        )}
         <div className="av-welcome-actions">
           {tutorial ? (
             <>

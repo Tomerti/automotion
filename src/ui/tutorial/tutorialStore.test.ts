@@ -15,17 +15,20 @@ import { minimize } from '../../core/minimize';
 import { traceSourceId } from '../../core/trace';
 import { startRun } from '../../store/traceActions';
 import { recordEvents } from '../../test/goatcounter';
+import { CERTIFICATE_KEY, loadCertificate, todayIso } from '../certificate/certificateData';
 import {
+  closeCertificate,
   endLesson,
   finishLesson,
   noteTidied,
+  openCertificate,
   quitLesson,
   startLesson,
   tutorialStore,
 } from './tutorialStore';
-import { lessonSteps } from './engine';
+import { LESSON_IDS, lessonSteps } from './engine';
 import { BASICS } from './lessons/basics';
-import { finishedLessons, LESSONS_DONE_KEY } from './lessonsDone';
+import { finishedLessons, LESSONS_DONE_KEY, markLessonFinished } from './lessonsDone';
 import { TEST_LESSON } from './testing/testLesson';
 
 const app = () => appStore.getState();
@@ -366,5 +369,32 @@ describe('noteTidied', () => {
     noteTidied();
     startLesson(TEST_LESSON);
     expect(tut().tidied).toBeUndefined();
+  });
+});
+
+describe('the certificate', () => {
+  beforeEach(() => localStorage.removeItem(CERTIFICATE_KEY));
+
+  it('the finish that completes the set opens the certificate, not the lesson popup', () => {
+    for (const id of LESSON_IDS) if (id !== 'share') markLessonFinished(id);
+    startLesson('share');
+    finishLesson();
+    expect(tut()).toMatchObject({ certificate: 'earned', celebrating: null });
+    expect(loadCertificate().date).toBe(todayIso());
+  });
+
+  it('going over a lesson again afterwards shows the ordinary popup', () => {
+    for (const id of LESSON_IDS) markLessonFinished(id);
+    startLesson('nfa');
+    finishLesson();
+    expect(tut().certificate).toBeNull();
+    expect(tut().celebrating?.id).toBe('nfa');
+  });
+
+  it('opens again to view, and closes', () => {
+    openCertificate();
+    expect(tut().certificate).toBe('view');
+    closeCertificate();
+    expect(tut().certificate).toBeNull();
   });
 });

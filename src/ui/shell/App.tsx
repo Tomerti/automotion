@@ -6,10 +6,12 @@ import { RunPanel } from '../player/RunPanel';
 import { TraceExtraActions } from '../player/traceExtraActions';
 import { TracePlayer } from '../player/TracePlayer';
 import { TraceView } from '../player/TraceView';
+import { CertificateDialog } from '../certificate/CertificateDialog';
 import { TutorialCard } from '../tutorial/TutorialCard';
 import { FinishedCard } from '../tutorial/FinishedCard';
 import {
   closeCelebration,
+  closeCertificate,
   lessonOpensPaused,
   lessonStopAt,
   requestLesson,
@@ -72,6 +74,7 @@ export default function App(): React.JSX.Element {
   const [welcomeOpen, closeWelcome] = useWelcome(arrivedByLink());
   const [historyOpen, toggleHistory] = useHistoryOpen();
   const celebrating = useTutorial((s) => s.celebrating);
+  const certificate = useTutorial((s) => s.certificate);
   // A number or null: stable, and re-read as the lesson moves on.
   const stopAt = useTutorial((s) => (trace ? lessonStopAt(trace, s) : null));
   const opensPaused = useTutorial((s) => (trace ? lessonOpensPaused(trace, s) : false));
@@ -166,6 +169,7 @@ export default function App(): React.JSX.Element {
           }}
         />
       )}
+      {certificate && <CertificateDialog mode={certificate} onClose={closeCertificate} />}
     </div>
   );
 }
