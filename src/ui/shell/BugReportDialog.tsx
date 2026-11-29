@@ -53,10 +53,13 @@ function BugReportModal(): React.JSX.Element {
       url = bugReportUrl(link);
       if (!fitsInIssueUrl(url)) {
         url = bugReportUrl(TOO_LONG_NOTE);
-        navigator.clipboard.writeText(link).then(
-          () => toast('Link copied: paste it into the report'),
-          () => toast('Could not copy the link: use Share link', 'error'),
-        );
+        const failed = (): void => toast('Could not copy the link: use Share link', 'error');
+        // No clipboard API off HTTPS and in some in-app browsers: GitHub must still open.
+        if (typeof navigator.clipboard?.writeText !== 'function') failed();
+        else
+          navigator.clipboard
+            .writeText(link)
+            .then(() => toast('Link copied: paste it into the report'), failed);
       }
     }
     window.open(url, '_blank', 'noopener');

@@ -14,6 +14,11 @@ export function FeedbackMenu(): React.JSX.Element {
   useEffect(() => {
     if (open) focusFirstItem(menuRef.current);
   }, [open]);
+  // Focus back on the button first: the bug dialog hands focus back to what had it when it opened.
+  const close = (): void => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   return (
     <div className="av-menu-anchor" ref={rootRef}>
@@ -41,7 +46,7 @@ export function FeedbackMenu(): React.JSX.Element {
             type="button"
             role="menuitem"
             onClick={() => {
-              setOpen(false);
+              close();
               openBugReport();
             }}
           >
@@ -51,7 +56,7 @@ export function FeedbackMenu(): React.JSX.Element {
             type="button"
             role="menuitem"
             onClick={() => {
-              setOpen(false);
+              close();
               window.open(ideaUrl(), '_blank', 'noopener');
             }}
           >

@@ -171,6 +171,23 @@ describe('BugReportDialog', () => {
     );
   });
 
+  it('without a clipboard API, a long link still opens GitHub and says so', async () => {
+    const big = huge();
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    show([big], big.id);
+    await waitFor(() => expect(cont()).toBeEnabled());
+    await user.click(cont());
+    expect(openedUrl(open).searchParams.get('automaton')).toBe(TOO_LONG_NOTE);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(toastStore.getState().toasts).toEqual([
+      expect.objectContaining({
+        message: 'Could not copy the link: use Share link',
+        kind: 'error',
+      }),
+    ]);
+  });
+
   it('works on a read-only automaton with a trace open', async () => {
     const user = userEvent.setup();
     resetAppStore({ automata: [parity], activeId: parity.id });

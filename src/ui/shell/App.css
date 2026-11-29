@@ -10,6 +10,8 @@
   --av-history-w: 220px;
   display: grid;
   height: 100%;
+  /* The column is the window's width, never the top bar's content: a long name is cut short. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
 }
 
@@ -171,6 +173,7 @@ a.av-icon-button {
   gap: 6px;
 }
 .av-topbar-end {
+  flex: none; /* the tools keep their room; the name gives way */
   gap: 8px;
 }
 

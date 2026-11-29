@@ -64,6 +64,24 @@ test('Suggest an idea opens the idea template', async ({ page }) => {
   expect(url.searchParams.get('template')).toBe('idea.yml');
 });
 
+for (const width of [761, 900, 1024, 1100]) {
+  test(`at ${width} px a long name leaves Send feedback on screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await openApp(page, { clear: true });
+    await page.getByTitle('Rename').click();
+    const input = page.getByLabel('Automaton name');
+    await input.fill('A very long automaton name, forty chars');
+    await input.press('Enter');
+
+    for (const name of ['Send feedback', 'AutoMotion on GitHub']) {
+      const box = (await page.getByRole(name === 'Send feedback' ? 'button' : 'link', { name }).boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(width);
+  });
+}
+
 test.describe('on a 320 px phone', () => {
   test.use({ viewport: { width: 320, height: 568 } });
 

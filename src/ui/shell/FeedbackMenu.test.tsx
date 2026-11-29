@@ -1,6 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetAppStore } from '../../store/store';
+import { BugReportDialog } from './BugReportDialog';
 import { useBugReport } from './bugReportStore';
 import { FeedbackMenu } from './FeedbackMenu';
 
@@ -9,6 +11,7 @@ let open: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   open = vi.spyOn(window, 'open').mockReturnValue(null);
+  resetAppStore();
   render(<FeedbackMenu />);
 });
 afterEach(() => {
@@ -49,6 +52,25 @@ describe('FeedbackMenu', () => {
     expect([target, features]).toEqual(['_blank', 'noopener']);
     expect(screen.queryByRole('menu')).toBeNull();
     expect(useBugReport.getState().open).toBe(false);
+  });
+
+  it('closing the bug dialog gives focus back to Send feedback', async () => {
+    const user = userEvent.setup();
+    render(<BugReportDialog />);
+    trigger().focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard('{Enter}'); // Report a bug, focused first
+    expect(screen.getByRole('dialog', { name: 'Report a bug' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger()).toHaveFocus();
+  });
+
+  it('Suggest an idea leaves focus on Send feedback', async () => {
+    const user = userEvent.setup();
+    await user.click(trigger());
+    await user.click(screen.getByRole('menuitem', { name: 'Suggest an idea' }));
+    expect(trigger()).toHaveFocus();
   });
 
   it('Escape closes the menu and gives focus back', async () => {
