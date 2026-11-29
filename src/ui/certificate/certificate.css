@@ -63,6 +63,11 @@
 .av-modal.av-welcome.av-certificate-dialog {
   width: min(600px, 100%);
 }
+/* Taller than a short window (a laptop at 125%, a phone on its side): it scrolls, where the finish
+   popup's `overflow: hidden` (there to clip the confetti) would cut off the name box and Share. */
+.av-modal.av-finished.av-certificate-dialog {
+  overflow-y: auto;
+}
 .av-certificate-frame {
   margin-top: 12px;
   border-radius: 14px;

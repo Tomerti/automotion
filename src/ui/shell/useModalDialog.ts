@@ -31,7 +31,8 @@ export function useModalDialog(
       } else if (e.key === 'Tab') {
         const stops = Array.from(
           dialogRef.current?.querySelectorAll<HTMLElement>('[data-focus-stop]') ?? [],
-        ).filter((el) => el.tabIndex >= 0);
+          // A disabled button can't take the focus: counting it left Tab stuck on the stop before.
+        ).filter((el) => el.tabIndex >= 0 && !el.matches(':disabled'));
         if (stops.length === 0) return;
         e.preventDefault();
         const at = stops.indexOf(document.activeElement as HTMLElement);

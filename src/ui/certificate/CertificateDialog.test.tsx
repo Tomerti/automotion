@@ -50,6 +50,13 @@ it('Share is disabled until a real name is typed', async () => {
   expect(share).toBeEnabled();
 });
 
+it('Tab skips Share while it is disabled, reaching Back to building', async () => {
+  render(<CertificateDialog mode="earned" onClose={() => {}} />);
+  screen.getByTestId('certificate-name-input').focus();
+  await userEvent.tab();
+  expect(screen.getByRole('button', { name: 'Back to building' })).toHaveFocus();
+});
+
 it('caps the name at 40 characters', () => {
   render(<CertificateDialog mode="earned" onClose={() => {}} />);
   expect(screen.getByTestId('certificate-name-input')).toHaveAttribute('maxLength', '40');

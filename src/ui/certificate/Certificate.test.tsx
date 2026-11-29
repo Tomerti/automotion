@@ -15,6 +15,18 @@ it('shows the name, the date and the fixed text, always in the light palette', (
   expect(svg.closest('.av-theme-light')).not.toBeNull();
 });
 
+it("keeps the name's descenders (g, j, p, y) clear of the transition under it", () => {
+  render(<Certificate name="Gregory Jay" date="2026-11-29" />);
+  const name = screen.getByTestId('certificate-name');
+  const band = screen.getByTestId('certificate-band');
+  const baseline = Number(name.getAttribute('y'));
+  const size = Number(name.getAttribute('font-size'));
+  const bandY = Number(/^M\S+ (\S+)H/.exec(band.getAttribute('d')!)![1]);
+  const bandTop = bandY - Number(band.getAttribute('stroke-width')) / 2;
+  // Geist Bold's descenders reach just under 0.3 em below the baseline.
+  expect(baseline + 0.3 * size).toBeLessThanOrEqual(bandTop);
+});
+
 it('shows a muted placeholder without a name', () => {
   render(<Certificate name="" date="2026-11-29" />);
   const name = screen.getByTestId('certificate-name');

@@ -25,8 +25,9 @@ const NAME_MAX_WIDTH = 600;
 /** Vertical layout (baselines and centres). */
 const SEAL_Y = 142;
 const SEAL_SIZE = 112;
-const LEAD_Y = 260;
-const NAME_Y = 336;
+const LEAD_Y = 254;
+/** High enough that descenders (g, j, p, y) clear the transition's band under the name. */
+const NAME_Y = 328;
 const RUN_Y = 362;
 const LINE_Y = 412;
 const DATE_Y = 452;
@@ -226,6 +227,7 @@ export function Certificate({ name, date }: { name: string; date: string }): Rea
           markerEnd={`url(#${arrowId})`}
         />
         <path
+          data-testid="certificate-band"
           d={`M${START_X + STATE_R} ${RUN_Y}H${ACCEPT_X - STATE_R}`}
           stroke={BAND}
           strokeWidth={18}
