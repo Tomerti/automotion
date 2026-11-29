@@ -18,6 +18,7 @@ import {
   useTutorial,
 } from '../tutorial/tutorialStore';
 import { WelcomeCard } from '../tutorial/WelcomeCard';
+import { BugReportDialog } from './BugReportDialog';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ControlsDialog } from './ControlsDialog';
 import { RegexDialog } from './RegexDialog';
@@ -136,6 +137,7 @@ export default function App(): React.JSX.Element {
       </div>
       <ConfirmDialog />
       <RegexDialog />
+      <BugReportDialog />
       {helpOpen && (
         <ControlsDialog
           openOnLessons={helpOnLessons}

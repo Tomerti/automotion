@@ -1,0 +1,118 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { shareUrl } from '../../persistence/shareLink';
+import { appStore } from '../../store/store';
+import { closeBugReport, useBugReport } from './bugReportStore';
+import { bugReportUrl, fitsInIssueUrl, TOO_LONG_NOTE } from './feedback';
+import { toast } from './toastStore';
+import { useModalDialog } from './useModalDialog';
+
+/** The open Report a bug dialog, if any (rendered once, in `App`). */
+export function BugReportDialog(): React.JSX.Element | null {
+  const open = useBugReport((s) => s.open);
+  return open ? <BugReportModal /> : null;
+}
+
+/** The automaton on screen, if it has anything to show. */
+function shownAutomaton() {
+  const { automata, activeId } = appStore.getState();
+  const a = automata.find((x) => x.id === activeId);
+  return a && a.states.length > 0 ? a : undefined;
+}
+
+/**
+ * Before GitHub's bug form: whether to put a link to the automaton on screen in the report.
+ * The link is built as the dialog opens, so Continue opens GitHub within the click itself
+ * (Safari and iOS block a `window.open` that follows an `await`).
+ */
+function BugReportModal(): React.JSX.Element {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const id = useId();
+  useModalDialog(dialogRef, closeBugReport);
+  const [automaton] = useState(shownAutomaton);
+  const [link, setLink] = useState<'pending' | 'failed' | string>(automaton ? 'pending' : 'failed');
+  const [include, setInclude] = useState(true);
+
+  useEffect(() => {
+    if (!automaton) return;
+    let live = true;
+    shareUrl(automaton, location.origin + location.pathname).then(
+      (url) => live && setLink(url),
+      () => live && setLink('failed'),
+    );
+    return () => {
+      live = false;
+    };
+  }, [automaton]);
+
+  const canLink = automaton !== undefined && link !== 'failed';
+  const withLink = canLink && include;
+
+  const proceed = (): void => {
+    let url = bugReportUrl();
+    if (withLink && link !== 'pending') {
+      url = bugReportUrl(link);
+      if (!fitsInIssueUrl(url)) {
+        url = bugReportUrl(TOO_LONG_NOTE);
+        navigator.clipboard.writeText(link).then(
+          () => toast('Link copied: paste it into the report'),
+          () => toast('Could not copy the link: use Share link', 'error'),
+        );
+      }
+    }
+    window.open(url, '_blank', 'noopener');
+    closeBugReport();
+  };
+
+  return (
+    <div
+      className="av-modal-backdrop"
+      data-testid="modal-backdrop"
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) closeBugReport();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        className="av-modal av-confirm av-bug-report"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-body`}
+        tabIndex={-1}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <h2 id={`${id}-title`} className="av-confirm-title">
+          Report a bug
+        </h2>
+        <div id={`${id}-body`} className="av-confirm-body">
+          <p className="av-confirm-note">You’ll describe it on GitHub (you need an account).</p>
+        </div>
+        {canLink && (
+          <label className="av-bug-report-include">
+            <input
+              type="checkbox"
+              data-focus-stop
+              checked={include}
+              onChange={(e) => setInclude(e.target.checked)}
+            />
+            <span>Include a link to “{automaton.name}” so the bug can be seen</span>
+          </label>
+        )}
+        <div className="av-confirm-actions">
+          <button type="button" data-focus-stop onClick={closeBugReport}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="av-primary"
+            data-focus-stop
+            disabled={withLink && link === 'pending'}
+            onClick={proceed}
+          >
+            Continue to GitHub
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1002,6 +1002,22 @@ input.av-switcher-input {
 .av-confirm-note {
   margin: 0;
 }
+/* Report a bug (BugReportDialog.tsx): the "Include a link to …" box. */
+.av-bug-report-include {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 14px;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.av-bug-report-include input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+}
 .av-confirm-actions {
   display: flex;
   gap: 8px;
