@@ -1,5 +1,27 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { finishedLessons, LESSONS_DONE_KEY, markLessonFinished } from './lessonsDone';
+import { LESSON_IDS } from './engine';
+import {
+  allLessonsFinished,
+  finishedLessons,
+  LESSONS_DONE_KEY,
+  markLessonFinished,
+} from './lessonsDone';
+
+describe('every lesson finished', () => {
+  it('is true only with every lesson', () => {
+    expect(allLessonsFinished(LESSON_IDS.slice(0, -1))).toBe(false);
+    expect(allLessonsFinished([...LESSON_IDS])).toBe(true);
+  });
+
+  it('reads the saved lessons by default', () => {
+    for (const id of LESSON_IDS) markLessonFinished(id);
+    expect(allLessonsFinished()).toBe(true);
+  });
+
+  it('counts seven lessons, as the certificate says', () => {
+    expect(LESSON_IDS).toHaveLength(7);
+  });
+});
 
 afterEach(() => {
   vi.restoreAllMocks();

@@ -1,6 +1,7 @@
 /**
  * Anonymous usage counts with GoatCounter (https://tomerti.goatcounter.com): page visits, plus an
- * event per run, Convert to DFA, Minimize, DFA built from a regex, and lesson started or finished.
+ * event per run, Convert to DFA, Minimize, DFA built from a regex, lesson started or finished,
+ * certificate shown and certificate shared.
  * Only the live site loads it, so dev, tests and copies hosted elsewhere send nothing. Events are
  * fixed names: never anything the user typed, drew or named.
  */
@@ -11,7 +12,14 @@ const SCRIPT = 'https://gc.zgo.at/count.js';
 
 /** Every event that can be sent. Lesson ids are `LessonId`s (`ui/tutorial/engine.ts`). */
 export type AnalyticsEvent =
-  'run' | 'convert' | 'minimize' | 'regex' | `lesson-${string}-start` | `lesson-${string}-finish`;
+  | 'run'
+  | 'convert'
+  | 'minimize'
+  | 'regex'
+  | `lesson-${string}-start`
+  | `lesson-${string}-finish`
+  | 'certificate'
+  | 'certificate-share';
 
 declare global {
   interface Window {
