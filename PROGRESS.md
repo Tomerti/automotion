@@ -16,6 +16,11 @@ Nothing in progress: pick the next task from the list below.
 
 ## Done
 
+### v1.2.0 prep (2026-11-29)
+
+- [x] README checked against everything since v1.1.0 (regex, Arrange, the certificate, T and F, phones, anonymous counts): nothing out of date
+- [x] Version 1.2.0 in `package.json`; draft GitHub release `v1.2.0` ("Regex and a certificate") written, to publish once this merges (it tags master then)
+
 ### Exports embed the site's own fonts, not Google Fonts (2026-11-29)
 
 - [x] `copy-image.spec.ts`'s two picture tests failed in some full local e2e runs and passed alone. Cause: exports fetched their fonts live from Google Fonts (cut down to the characters drawn) and gave up after 4 s; in a failing run's trace the first request got no answer in 4 s (a retry seconds later took 75 ms), so the SVG had no `@font-face` and the copied PNG (system font) wasn't the downloaded one (Geist). Holding Google's answer 4.5 s failed both every time. Real users had it too: a slow first request gave that picture the system font, offline exports always had it, and the labels' characters went to Google
