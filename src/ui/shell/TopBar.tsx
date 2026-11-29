@@ -1,4 +1,6 @@
 import { AutomatonName } from './AutomatonName';
+import { REPO_URL } from './feedback';
+import { FeedbackMenu } from './FeedbackMenu';
 import { GitHubIcon, HelpIcon, HistoryIcon } from './icons';
 import { ThemeMenu } from './ThemeMenu';
 import { Toolbar } from './Toolbar';
@@ -25,7 +27,7 @@ function BrandMark(): React.JSX.Element {
   );
 }
 
-/** The one strip of chrome: history toggle, brand, the current automaton, its tools, theme, help and GitHub. */
+/** The one strip of chrome: history toggle, brand, the current automaton, its tools, theme, help, feedback and GitHub. */
 export function TopBar(props: {
   onHelp: () => void;
   historyOpen: boolean;
@@ -67,13 +69,14 @@ export function TopBar(props: {
           >
             <HelpIcon />
           </button>
+          <FeedbackMenu />
           <a
             className="av-icon-button"
-            href="https://github.com/Tomerti"
+            href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="GitHub"
-            title="GitHub"
+            aria-label="AutoMotion on GitHub"
+            title="AutoMotion on GitHub"
           >
             <GitHubIcon />
           </a>
