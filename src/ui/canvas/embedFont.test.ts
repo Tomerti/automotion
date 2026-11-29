@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearFontCache, fontCssUrl, withEmbeddedFont } from './embedFont';
+import {
+  clearFontCache,
+  FONT_FILES,
+  LABEL_FONT,
+  SYMBOL_FONT,
+  withEmbeddedFont,
+  type FontFile,
+} from './embedFont';
 
 const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg"><style>.a { fill: red; }</style>' +
@@ -8,84 +15,97 @@ const SVG =
 const WITH_EDGE =
   '<svg xmlns="http://www.w3.org/2000/svg"><style>.a { fill: red; }</style>' +
   '<g><text class="av-state-label">q</text><text class="av-edge-label">ε,0</text></g></svg>';
-const GEIST_URL = 'https://fonts.gstatic.com/l/font?kit=geist';
-const PLEX_URL = 'https://fonts.gstatic.com/l/font?kit=plex';
-const GEIST_BYTES = new Uint8Array([1, 2, 3, 250]);
-const PLEX_BYTES = new Uint8Array([9, 8, 7]);
+/** A Cyrillic state name, and an edge label of ε only. */
+const CYRILLIC =
+  '<svg xmlns="http://www.w3.org/2000/svg"><style>.a { fill: red; }</style>' +
+  '<g><text class="av-state-label">ж</text><text class="av-edge-label">ε</text></g></svg>';
+
+function file(family: string, subset: string): FontFile {
+  const found = FONT_FILES[family]?.find((f) => f.subset === subset);
+  if (!found) throw new Error(`no ${family} ${subset}`);
+  return found;
+}
+
+/** Distinct bytes per file, so a face shows which file it holds. */
+const bytesOf = (url: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(url.slice(-12));
 const base64 = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes));
 
 let fetchMock: ReturnType<typeof vi.fn>;
 
-/**
- * fetch answering the Google Fonts CSS and the font files of Geist and IBM Plex Mono; `fail`
- * breaks one step, for `only` that family when given.
- */
-function stubFetch(fail?: 'css' | 'font' | 'network', only?: 'Geist' | 'IBM Plex Mono'): void {
+/** fetch answering the font files; `fail` breaks one, for `only` that family's files when given. */
+function stubFetch(fail?: 'status' | 'network', only?: string): void {
   fetchMock = vi.fn(async (url: string) => {
-    const plex = url.includes('IBM+Plex+Mono') || url === PLEX_URL;
-    const broken =
-      fail !== undefined && (only === undefined || only === (plex ? 'IBM Plex Mono' : 'Geist'));
+    const family = Object.keys(FONT_FILES).find((f) => FONT_FILES[f]!.some((s) => s.url === url));
+    if (!family) throw new Error(`unexpected ${url}`);
+    const broken = fail !== undefined && (only === undefined || only === family);
     if (broken && fail === 'network') throw new TypeError('Failed to fetch');
-    if (url.startsWith('https://fonts.googleapis.com/')) {
-      const family = plex ? 'IBM Plex Mono' : 'Geist';
-      const css = `@font-face { font-family: '${family}'; src: url(${plex ? PLEX_URL : GEIST_URL}) format('woff2'); }`;
-      return new Response(css, { status: broken && fail === 'css' ? 400 : 200 });
-    }
-    if (url === GEIST_URL || url === PLEX_URL) {
-      return new Response(plex ? PLEX_BYTES : GEIST_BYTES, {
-        status: broken && fail === 'font' ? 404 : 200,
-      });
-    }
-    throw new Error(`unexpected ${url}`);
+    return new Response(bytesOf(url), { status: broken ? 404 : 200 });
   });
   vi.stubGlobal('fetch', fetchMock);
 }
 
 const requested = (): string[] => fetchMock.mock.calls.map((c) => String(c[0]));
 
-const face = (family: string, bytes: Uint8Array): string =>
-  `@font-face { font-family: '${family}'; font-style: normal; font-weight: 500; ` +
-  `src: url(data:font/woff2;base64,${base64(bytes)}) format('woff2'); }`;
+const face = (family: string, subset: string): string => {
+  const f = file(family, subset);
+  return (
+    `@font-face { font-family: '${family}'; font-style: normal; font-weight: 500; ` +
+    `unicode-range: ${f.unicodeRange}; ` +
+    `src: url(data:font/woff2;base64,${base64(bytesOf(f.url))}) format('woff2'); }`
+  );
+};
 
 beforeEach(clearFontCache);
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('fontCssUrl', () => {
-  it('asks Google Fonts for a family in weight 500, cut down to some characters', () => {
-    expect(fontCssUrl('Geist', ',1abq')).toBe(
-      'https://fonts.googleapis.com/css2?family=Geist:wght@500&text=%2C1abq',
+describe('FONT_FILES', () => {
+  it('lists the self-hosted weight 500 files of both fonts, by script', () => {
+    for (const family of [LABEL_FONT, SYMBOL_FONT]) {
+      expect(FONT_FILES[family]!.map((f) => f.subset)).toEqual([
+        'latin',
+        'latin-ext',
+        'cyrillic',
+        'cyrillic-ext',
+        'vietnamese',
+      ]);
+    }
+    expect(file(LABEL_FONT, 'latin').url).toMatch(/geist-latin-500-normal.*\.woff2$/);
+    expect(file(SYMBOL_FONT, 'cyrillic').url).toMatch(
+      /ibm-plex-mono-cyrillic-500-normal.*\.woff2$/,
     );
-    expect(fontCssUrl('IBM Plex Mono', ',01')).toBe(
-      'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&text=%2C01',
-    );
+    expect(file(LABEL_FONT, 'latin').unicodeRange).toMatch(/^U\+0000-00FF,/);
   });
 });
 
 describe('withEmbeddedFont', () => {
-  it('asks for Geist cut down to the characters the labels draw, and nothing else without edge labels', async () => {
+  it('fetches only the scripts the labels draw, from the site itself, and no Plex Mono without edge labels', async () => {
     stubFetch();
     await withEmbeddedFont(SVG);
-    expect(requested()).toEqual([fontCssUrl('Geist', ',1abq'), GEIST_URL]);
+    expect(requested()).toEqual([file(LABEL_FONT, 'latin').url]);
+    expect(requested().every((url) => !/^https?:/.test(url))).toBe(true);
   });
 
-  it('asks for IBM Plex Mono cut down to the characters the edge labels draw', async () => {
+  it('fetches IBM Plex Mono for the edge labels’ scripts, and Geist for them too', async () => {
     stubFetch();
-    await withEmbeddedFont(WITH_EDGE);
-    expect(requested()).toContain(fontCssUrl('IBM Plex Mono', ',0ε'));
-  });
-
-  it('asks Geist for the edge labels’ characters too: Plex Mono has no ε, which falls back to it', async () => {
+    await withEmbeddedFont(CYRILLIC);
+    expect(requested()).toEqual([file(LABEL_FONT, 'cyrillic').url]); // ε is in neither font
+    clearFontCache();
     stubFetch();
-    await withEmbeddedFont(WITH_EDGE);
-    expect(requested()).toContain(fontCssUrl('Geist', ',0qε'));
+    await withEmbeddedFont(
+      CYRILLIC.replace('<text class="av-edge-label">ε', '<text class="av-edge-label">ж'),
+    );
+    expect(requested()).toEqual([
+      file(LABEL_FONT, 'cyrillic').url,
+      file(SYMBOL_FONT, 'cyrillic').url,
+    ]);
   });
 
-  it('puts the font into the stylesheet as a data URL, keeping the rest', async () => {
+  it('puts the font into the stylesheet as a data URL with its range, keeping the rest', async () => {
     stubFetch();
     const text = await withEmbeddedFont(SVG);
-    expect(text).toContain(`<style>${face('Geist', GEIST_BYTES)}\n.a { fill: red; }</style>`);
+    expect(text).toContain(`<style>${face(LABEL_FONT, 'latin')}\n.a { fill: red; }</style>`);
     expect(text).toContain('<text>q<tspan>1</tspan></text>');
     expect(text.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
   });
@@ -94,25 +114,25 @@ describe('withEmbeddedFont', () => {
     stubFetch();
     const text = await withEmbeddedFont(WITH_EDGE);
     expect(text).toContain(
-      `<style>${face('Geist', GEIST_BYTES)}\n${face('IBM Plex Mono', PLEX_BYTES)}\n.a { fill: red; }</style>`,
+      `<style>${face(LABEL_FONT, 'latin')}\n${face(SYMBOL_FONT, 'latin')}\n.a { fill: red; }</style>`,
     );
   });
 
   it('keeps the font it could fetch when the other one fails', async () => {
-    stubFetch('css', 'IBM Plex Mono');
+    stubFetch('status', SYMBOL_FONT);
     const text = await withEmbeddedFont(WITH_EDGE);
-    expect(text).toContain(`<style>${face('Geist', GEIST_BYTES)}\n.a { fill: red; }</style>`);
+    expect(text).toContain(`<style>${face(LABEL_FONT, 'latin')}\n.a { fill: red; }</style>`);
   });
 
-  it('fetches a font once per set of characters', async () => {
+  it('fetches each file once', async () => {
     stubFetch();
     await withEmbeddedFont(WITH_EDGE);
-    await withEmbeddedFont(WITH_EDGE);
-    expect(fetchMock).toHaveBeenCalledTimes(4); // each font's CSS and file, once
+    await withEmbeddedFont(SVG);
+    expect(fetchMock).toHaveBeenCalledTimes(2); // Geist's and Plex Mono's Latin files
   });
 
-  it.each(['css', 'font', 'network'] as const)(
-    'leaves the SVG as it was when the %s fetch fails, and tries again next time',
+  it.each(['status', 'network'] as const)(
+    'leaves the SVG as it was when the fetch fails (%s), and tries again next time',
     async (fail) => {
       stubFetch(fail);
       expect(await withEmbeddedFont(SVG)).toBe(SVG);
