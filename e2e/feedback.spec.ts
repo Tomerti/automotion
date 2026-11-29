@@ -57,6 +57,68 @@ test('Report a bug opens a prefilled issue whose link opens the same automaton',
   await context.close();
 });
 
+/** 600 states with unrepetitive labels: far too much for its share link to fit in a GitHub URL. */
+function hugeFile(): Buffer {
+  let seed = 7;
+  const word = (): string =>
+    Array.from({ length: 12 }, () => {
+      seed = (seed * 48271) % 2147483647;
+      return String.fromCharCode(97 + (seed % 26));
+    }).join('');
+  const states = Array.from({ length: 600 }, (_, i) => ({
+    id: `s${i}`,
+    label: word(),
+    x: 80 + (i % 30) * 90,
+    y: 80 + Math.floor(i / 30) * 90,
+  }));
+  const huge = {
+    id: 'huge',
+    name: 'Huge',
+    kind: 'NFA',
+    alphabet: [],
+    states,
+    starts: ['s0'],
+    accepting: [],
+    transitions: [],
+  };
+  return Buffer.from(JSON.stringify({ format: 'automotion', version: 2, automata: [huge] }));
+}
+
+test('a link too long for GitHub is copied, and the dialog says so first', async ({
+  page,
+  browser,
+}) => {
+  await openApp(page, { clear: true });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page
+    .getByLabel('Import file')
+    .setInputFiles({ name: 'huge.json', mimeType: 'application/json', buffer: hugeFile() });
+  await item(page, 'Huge').click();
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+
+  await feedback(page, 'Report a bug');
+  const dialog = page.getByRole('dialog', { name: 'Report a bug' });
+  await expect(
+    dialog.getByText('Too long to fill in on GitHub: it will be copied for you to paste.'),
+  ).toBeVisible();
+  const url = await popupFrom(page, () =>
+    dialog.getByRole('button', { name: 'Continue to GitHub' }).click(),
+  );
+  expect(url.searchParams.get('automaton')).toBe(
+    'Too long for the address bar: paste the link AutoMotion copied (or use Share link).',
+  );
+  await page.bringToFront();
+  await expect(page.getByText('Link copied: paste it into the report')).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toContain('#a=');
+
+  const context = await browser.newContext();
+  const fresh = await context.newPage();
+  await fresh.goto(link);
+  await expect(fresh.getByText('Opened “Huge”')).toBeVisible();
+  await context.close();
+});
+
 test('Suggest an idea opens the idea template', async ({ page }) => {
   await openApp(page, { clear: true });
   const url = await popupFrom(page, () => feedback(page, 'Suggest an idea'));

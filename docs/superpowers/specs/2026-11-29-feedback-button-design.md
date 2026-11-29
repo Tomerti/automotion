@@ -90,7 +90,8 @@ You'll describe it on GitHub (you need an account).
   says "Too long for the address bar: paste the link AutoMotion copied (or use Share link).", and a
   toast says "Link copied: paste it into the report", or, if the copy fails, "Could not copy the
   link: use Share link" (error). The issue page can't be changed once open, hence one note for
-  both.
+  both. While the box is ticked and the link is known to be too long, the dialog says so before
+  Continue: "Too long to fill in on GitHub: it will be copied for you to paste."
 - Escape, Cancel and a backdrop click close it (like the other non-input dialogs).
 - Works while a trace is open and on lesson (read-only) automata: sharing never edits.
 

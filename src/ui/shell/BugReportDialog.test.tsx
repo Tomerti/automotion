@@ -171,6 +171,20 @@ describe('BugReportDialog', () => {
     );
   });
 
+  it('says up front that a link too long for GitHub will be copied', async () => {
+    const user = userEvent.setup();
+    const note = 'Too long to fill in on GitHub: it will be copied for you to paste.';
+    show([parity], parity.id);
+    await waitFor(() => expect(cont()).toBeEnabled());
+    expect(screen.queryByText(note)).toBeNull();
+    cleanup();
+    const big = huge();
+    show([big], big.id);
+    expect(await screen.findByText(note)).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox'));
+    expect(screen.queryByText(note)).toBeNull();
+  });
+
   it('without a clipboard API, a long link still opens GitHub and says so', async () => {
     const big = huge();
     const user = userEvent.setup();

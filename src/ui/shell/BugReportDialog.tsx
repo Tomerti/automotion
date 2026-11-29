@@ -12,6 +12,21 @@ export function BugReportDialog(): React.JSX.Element | null {
   return open ? <BugReportModal /> : null;
 }
 
+/** The automaton's share link: being built, not possible, or built (and whether it fits the URL). */
+type LinkState =
+  { status: 'pending' } | { status: 'failed' } | { status: 'ready'; url: string; fits: boolean };
+
+/** Copy a link too long for GitHub's URL, and say whether that worked. */
+function copyForReport(link: string): void {
+  const failed = (): void => toast('Could not copy the link: use Share link', 'error');
+  // No clipboard API off HTTPS and in some in-app browsers: GitHub must still open.
+  if (typeof navigator.clipboard?.writeText !== 'function') failed();
+  else
+    navigator.clipboard
+      .writeText(link)
+      .then(() => toast('Link copied: paste it into the report'), failed);
+}
+
 /** The automaton on screen, if it has anything to show. */
 function shownAutomaton() {
   const { automata, activeId } = appStore.getState();
@@ -29,38 +44,29 @@ function BugReportModal(): React.JSX.Element {
   const id = useId();
   useModalDialog(dialogRef, closeBugReport);
   const [automaton] = useState(shownAutomaton);
-  const [link, setLink] = useState<'pending' | 'failed' | string>(automaton ? 'pending' : 'failed');
+  const [link, setLink] = useState<LinkState>({ status: automaton ? 'pending' : 'failed' });
   const [include, setInclude] = useState(true);
 
   useEffect(() => {
     if (!automaton) return;
     let live = true;
     shareUrl(automaton, location.origin + location.pathname).then(
-      (url) => live && setLink(url),
-      () => live && setLink('failed'),
+      (url) => live && setLink({ status: 'ready', url, fits: fitsInIssueUrl(bugReportUrl(url)) }),
+      () => live && setLink({ status: 'failed' }),
     );
     return () => {
       live = false;
     };
   }, [automaton]);
 
-  const canLink = automaton !== undefined && link !== 'failed';
+  const canLink = automaton !== undefined && link.status !== 'failed';
   const withLink = canLink && include;
 
   const proceed = (): void => {
     let url = bugReportUrl();
-    if (withLink && link !== 'pending') {
-      url = bugReportUrl(link);
-      if (!fitsInIssueUrl(url)) {
-        url = bugReportUrl(TOO_LONG_NOTE);
-        const failed = (): void => toast('Could not copy the link: use Share link', 'error');
-        // No clipboard API off HTTPS and in some in-app browsers: GitHub must still open.
-        if (typeof navigator.clipboard?.writeText !== 'function') failed();
-        else
-          navigator.clipboard
-            .writeText(link)
-            .then(() => toast('Link copied: paste it into the report'), failed);
-      }
+    if (withLink && link.status === 'ready') {
+      url = bugReportUrl(link.fits ? link.url : TOO_LONG_NOTE);
+      if (!link.fits) copyForReport(link.url);
     }
     window.open(url, '_blank', 'noopener');
     closeBugReport();
@@ -101,6 +107,11 @@ function BugReportModal(): React.JSX.Element {
             <span>Include a link to “{automaton.name}” so the bug can be seen</span>
           </label>
         )}
+        {withLink && link.status === 'ready' && !link.fits && (
+          <p className="av-bug-report-long">
+            Too long to fill in on GitHub: it will be copied for you to paste.
+          </p>
+        )}
         <div className="av-confirm-actions">
           <button type="button" data-focus-stop onClick={closeBugReport}>
             Cancel
@@ -109,7 +120,7 @@ function BugReportModal(): React.JSX.Element {
             type="button"
             className="av-primary"
             data-focus-stop
-            disabled={withLink && link === 'pending'}
+            disabled={withLink && link.status === 'pending'}
             onClick={proceed}
           >
             Continue to GitHub
