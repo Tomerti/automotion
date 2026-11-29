@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -48,8 +49,17 @@ function preloadFonts(): Plugin {
 export default defineConfig({
   base: '/automotion/',
   plugins: [react(), preloadFonts()],
-  // elkjs (~1.5 MB) can't be split further; it is loaded lazily on the first Tidy.
-  build: { chunkSizeWarningLimit: 1600 },
+  build: {
+    // elkjs (~1.5 MB) can't be split further; it is loaded lazily on the first Tidy.
+    chunkSizeWarningLimit: 1600,
+    // Two pages: the app, and the certificate page that shared certificate links open.
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        certificate: fileURLToPath(new URL('./certificate/index.html', import.meta.url)),
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],

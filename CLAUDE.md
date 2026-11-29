@@ -12,7 +12,8 @@ https://tomerti.github.io/automotion/.
   Zustand + immer, zod, Vitest + fast-check + Testing Library, Playwright.
 - Design spec (binding when behavior is unclear): `docs/superpowers/specs/2026-10-28-automotion-design.md`.
 - Track tasks in `PROGRESS.md`: tick items off when they're done and add follow-up tasks as they come up.
-- The link-preview image `public/og.png` is rendered from `docs/brand/og/og.html` by `node docs/brand/og/render.mjs`.
+- The link-preview images `public/og.png` and `public/certificate-og.png` are rendered from `docs/brand/og/og.html`
+  and `certificate-og.html` by `node docs/brand/og/render.mjs`.
 
 ## Commands
 
@@ -87,7 +88,8 @@ through a state is created bent around it, as Tidy would bend it), so `aesthetic
 
 GoatCounter (`tomerti`): `startAnalytics()` (from `main.tsx`) loads `count.js` only on `tomerti.github.io`, so dev,
 tests and e2e send nothing; `track(event)` is a no-op without it. Events are the fixed names of
-`AnalyticsEvent` (`run`, `convert`, `minimize`, `regex`, `lesson-<id>-start`/`-finish`), never anything the user
+`AnalyticsEvent` (`run`, `convert`, `minimize`, `regex`, `lesson-<id>-start`/`-finish`, `certificate`,
+`certificate-share`), never anything the user
 typed or named. `store/` and `ui/` may import it, `core/` and `layout/` don't. Tests stub it with
 `recordEvents()` (`src/test/goatcounter.ts`).
 
@@ -152,6 +154,13 @@ typed or named. `store/` and `ui/` may import it, `core/` and `layout/` don't. T
   stays as it was), `explain` 140.
 - `TutorialPointer.tsx` draws over the top bar for toolbar buttons, with a tight frame on buttons. Finished
   lessons are saved under `automotion:lessons-done` (`lessonsDone.ts`); the Controls Lessons tab shows ✓.
+- `certificate/`: the certificate for finishing every lesson (spec `2026-11-29-certificate-design.md`).
+  `certificateData.ts` (name, date, the `#n=…&d=…` link, the LinkedIn share URL; saved under
+  `automotion:certificate`) imports nothing from the lessons or the store, and `Certificate.tsx` is one SVG,
+  always light. `finishLesson` opens `CertificateDialog` (tutorial store `certificate: 'earned'`) instead of the
+  finish popup when it completes the set; the Lessons tab's View your certificate reopens it (`'view'`). A
+  click outside it leaves it open. Vite builds a second page, `certificate/index.html` (`src/certificatePage.tsx`
+  → `CertificatePage.tsx`), where shared links land; its `og:image` is `certificate-og.png`.
 
 Interactive elements have stable `data-testid`s and accessible names that e2e relies on: keep them when
 restyling. Tests are colocated as `*.test.ts(x)`; Playwright specs live in `e2e/`.
