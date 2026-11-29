@@ -132,6 +132,26 @@ describe('Canvas editing', () => {
     expect(stateEl('q_0')).toBeInTheDocument();
   });
 
+  describe('on a touch-only device', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('a double tap on empty space adds no state (a phone has no way to delete it)', () => {
+      stubPointers(true, false);
+      load(fixture({ kind: 'DFA', alphabet: 'a', states: [], name: 'm' }));
+      render(<Canvas />);
+      fireEvent.doubleClick(diagram(), { clientX: 200, clientY: 150 });
+      expect(active().states).toEqual([]);
+    });
+
+    it('a touch screen with a mouse attached still adds one', () => {
+      stubPointers(true, true);
+      load(fixture({ kind: 'DFA', alphabet: 'a', states: [], name: 'm' }));
+      render(<Canvas />);
+      fireEvent.doubleClick(diagram(), { clientX: 200, clientY: 150 });
+      expect(active().states).toHaveLength(1);
+    });
+  });
+
   it('shows a hint while the automaton has no states', () => {
     load(fixture({ kind: 'DFA', alphabet: 'a', states: [], name: 'm' }));
     render(<Canvas />);

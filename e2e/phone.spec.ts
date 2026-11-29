@@ -83,6 +83,23 @@ test('the phone welcome says what a phone can do, then a shared link opens and r
   await page.screenshot({ path: 'test-results/phone-run.png' });
 });
 
+test('a double tap on the phone canvas adds no state', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('dialog', { name: 'Welcome' }).getByRole('button', { name: 'Got it' }).tap();
+  const box = (await page.getByTestId('canvas').boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height * 0.7];
+  // A double tap fires dblclick, which on a computer adds a state; a phone couldn't delete it.
+  const dblclick = page.evaluate(
+    () =>
+      new Promise<void>((done) => document.addEventListener('dblclick', () => done(), { once: true })),
+  );
+  await page.touchscreen.tap(x, y);
+  await page.touchscreen.tap(x, y);
+  await dblclick;
+  await expect(page.locator('[data-state-id]')).toHaveCount(0);
+  await expect(page.getByTestId('canvas-hint')).toContainText('Building by hand needs a computer');
+});
+
 test('a phone builds a DFA from a regex on the empty canvas', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('dialog', { name: 'Welcome' }).getByRole('button', { name: 'Got it' }).tap();

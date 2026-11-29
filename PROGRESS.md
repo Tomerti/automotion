@@ -16,6 +16,10 @@ Nothing in progress: pick the next task from the list below.
 
 ## Done
 
+### A double tap on a phone adds no state (2026-11-29)
+
+- [x] A double tap on a phone's canvas added a state the phone had no way to delete (no Delete key): a phone's browser turns two taps into a `dblclick`, and `onDoubleClick` (`useCanvasEditing.ts`) added a state on any. On a touch-only device (`isTouchOnly`) it now adds none; a touch screen with a mouse attached still does. Checked by `Canvas.test.tsx` and `e2e/phone.spec.ts` (two taps fire `dblclick`, no state appears; with the check removed it fails)
+
 ### v1.2.0 prep (2026-11-29)
 
 - [x] README checked against everything since v1.1.0 (regex, Arrange, the certificate, T and F, phones, anonymous counts): nothing out of date
