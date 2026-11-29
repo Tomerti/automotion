@@ -33,6 +33,7 @@ Nothing in progress: pick the next task from the list below.
 
 - [x] README checked against everything since v1.1.0 (regex, Arrange, the certificate, T and F, phones, anonymous counts): nothing out of date
 - [x] Version 1.2.0 in `package.json`; draft GitHub release `v1.2.0` ("Regex and a certificate") written, to publish once this merges (it tags master then)
+- [x] Release notes brought up to date with Send feedback (#107) and the dialog fixes (#97, #103), then published as the latest release: `v1.2.0` tags master at #108's merge (d6876cd), so it includes Send feedback
 
 ### Exports embed the site's own fonts, not Google Fonts (2026-11-29)
 
