@@ -1310,6 +1310,11 @@ kbd {
   .av-switcher-name {
     max-width: 52vw;
   }
+  /* Takes only what theme, help, feedback and GitHub leave: a long name is cut short, rather
+     than pushing them onto a row of their own. */
+  .av-topbar-start {
+    flex: 1 1 0;
+  }
   /*
    * Name, theme and help share the first row; the tools take the second (wrapping rather
    * than scrolling, so their menus aren't clipped).

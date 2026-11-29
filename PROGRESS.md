@@ -16,6 +16,15 @@ Nothing in progress: pick the next task from the list below.
 
 ## Done
 
+### Send feedback, and the GitHub icon opens the repo (2026-11-29)
+
+- [x] A **Send feedback** button (speech bubble) in the top bar, between Controls and GitHub, opens a menu: **Report a bug** and **Suggest an idea**. Spec `docs/superpowers/specs/2026-11-29-feedback-button-design.md`
+- [x] Report a bug opens a dialog first: "Include a link to “<name>” so the bug can be seen", ticked by default and left out for an empty automaton. Continue to GitHub opens the bug form with the version, browser and share link filled in. The link is built as the dialog opens, since Safari blocks a `window.open` after an `await`. A link that would take the URL past 8,000 characters is copied to the clipboard instead, and the form says to paste it
+- [x] Suggest an idea opens the idea form straight away; the crash screen's **Report this bug** opens the bug form, with no automaton
+- [x] Issue forms `.github/ISSUE_TEMPLATE/bug.yml` and `idea.yml`, prefilled by field id (`ui/shell/feedback.ts`); the version comes from `package.json` through Vite's `define` (`__APP_VERSION__`)
+- [x] The GitHub icon opens https://github.com/Tomerti/automotion (was the profile), titled "AutoMotion on GitHub"
+- [x] On a phone, a long automaton name is cut short so theme, help, feedback and GitHub keep the first row (`.av-topbar-start` takes only the space left); `e2e/feedback.spec.ts` checks it at 320 px with a 40-character name
+
 ### A double tap on a phone adds no state (2026-11-29)
 
 - [x] A double tap on a phone's canvas added a state the phone had no way to delete (no Delete key): a phone's browser turns two taps into a `dblclick`, and `onDoubleClick` (`useCanvasEditing.ts`) added a state on any. On a touch-only device (`isTouchOnly`) it now adds none; a touch screen with a mouse attached still does. Checked by `Canvas.test.tsx` and `e2e/phone.spec.ts` (two taps fire `dblclick`, no state appears; with the check removed it fails)
