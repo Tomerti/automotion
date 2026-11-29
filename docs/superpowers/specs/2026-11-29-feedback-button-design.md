@@ -78,13 +78,19 @@ You'll describe it on GitHub (you need an account).
 
 - The box names the active automaton and starts ticked. It is not shown when there is no active
   automaton or it has no states.
-- Continue builds the share link with `shareUrl` (the live site's own origin and path, as Share
-  link does), opens the bug template with version, browser and (if ticked) the link, and closes
-  the dialog.
+- The share link is built with `shareUrl` (`location.origin + location.pathname`, as Share link
+  does) **when the dialog opens**, not on Continue: Safari and iOS block a `window.open` that
+  follows an `await`, so Continue must open GitHub synchronously. Continue is disabled while the
+  box is ticked and the link is still being built (milliseconds). If building it fails, the box is
+  not shown.
+- Continue opens the bug template with version, browser and (if ticked) the link, and closes the
+  dialog.
 - A GitHub new-issue URL longer than 8,000 characters is not sent with the link in it: the share
-  link is copied to the clipboard instead, the issue's automaton field says to paste it, and a
-  toast says "Link copied: paste it into the report". If copying fails too, the field says to use
-  Share link.
+  link is copied to the clipboard instead (started in the same click), the issue's automaton field
+  says "Too long for the address bar: paste the link AutoMotion copied (or use Share link).", and a
+  toast says "Link copied: paste it into the report", or, if the copy fails, "Could not copy the
+  link: use Share link" (error). The issue page can't be changed once open, hence one note for
+  both.
 - Escape, Cancel and a backdrop click close it (like the other non-input dialogs).
 - Works while a trace is open and on lesson (read-only) automata: sharing never edits.
 
