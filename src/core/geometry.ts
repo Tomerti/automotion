@@ -323,6 +323,47 @@ export function startArrowGeometry(
   return { d: `M ${pt(tail)} L ${pt(end)}`, end, endAngle };
 }
 
+export interface Bounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+/**
+ * The box around everything the diagram draws: circles, names (which can spill out of them), start
+ * arrows, curves and edge labels. Text widths are estimates (see the constants above), so leave a
+ * margin. `null` without states.
+ */
+export function diagramBounds(a: Automaton): Bounds | null {
+  if (a.states.length === 0) return null;
+  const box: Bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  const include = (p: Point, halfWidth = 0, halfHeight = 0): void => {
+    box.minX = Math.min(box.minX, p.x - halfWidth);
+    box.minY = Math.min(box.minY, p.y - halfHeight);
+    box.maxX = Math.max(box.maxX, p.x + halfWidth);
+    box.maxY = Math.max(box.maxY, p.y + halfHeight);
+  };
+  for (const s of a.states) {
+    const chars = Array.from(labelDisplayText(s.label)).length;
+    const nameHalfWidth = (chars * LABEL_CHAR_WIDTH * labelFontSize(s.label)) / 2;
+    include(s, Math.max(STATE_RADIUS, nameHalfWidth), STATE_RADIUS);
+    if (a.starts.includes(s.id)) {
+      include(polar(s, STATE_RADIUS + START_ARROW_LENGTH, s.startAngle ?? START_ANGLE));
+    }
+  }
+  const byId = new Map(a.states.map((s) => [s.id, s]));
+  for (const t of a.transitions) {
+    const from = byId.get(t.from);
+    const to = byId.get(t.to);
+    if (!from || !to) continue;
+    for (const p of transitionPolyline(a, from, to)) include(p);
+    const halfWidth = (Array.from(t.symbols.join(',')).length * EDGE_LABEL_CHAR_WIDTH) / 2;
+    include(transitionGeometry(a, from, to).label, halfWidth, EDGE_LABEL_CHAR_WIDTH);
+  }
+  return box;
+}
+
 /** Whether `p` hits the state at `center`: its circle plus HIT_MARGIN. */
 export function hitState(center: Point, p: Point): boolean {
   return Math.hypot(p.x - center.x, p.y - center.y) <= STATE_RADIUS + HIT_MARGIN;

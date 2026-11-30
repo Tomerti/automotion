@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   CURVE_OFFSET,
+  EDGE_LABEL_CHAR_WIDTH,
   HIT_MARGIN,
   STATE_RADIUS,
   bestLoopAngle,
+  diagramBounds,
   edgeGeometry,
   hitState,
   labelFontSize,
@@ -21,6 +23,61 @@ import { fixture } from './testing/fixtures';
 const O = { x: 0, y: 0 };
 const A = { x: 0, y: 0 };
 const B = { x: 200, y: 0 };
+
+describe('diagramBounds', () => {
+  const pq = fixture({
+    kind: 'DFA',
+    alphabet: 'a',
+    states: ['p', 'q'],
+    edges: [['p', 'a', 'q']],
+  });
+
+  it('is null without states', () => {
+    expect(diagramBounds(fixture({ kind: 'DFA', alphabet: '', states: [] }))).toBeNull();
+  });
+
+  it('is the circle of a lone state', () => {
+    const r = STATE_RADIUS;
+    expect(diagramBounds(fixture({ kind: 'DFA', alphabet: '', states: ['q'] }))).toEqual({
+      minX: -r,
+      minY: -r,
+      maxX: r,
+      maxY: r,
+    });
+  });
+
+  it('reaches the end of a long label beside a sideways loop', () => {
+    const symbols = Array.from('0123456789');
+    const loop = { id: 'q->q', from: 'q', to: 'q', symbols, loopAngle: 0 };
+    const a = { ...pq, transitions: [loop] };
+    const q = a.states[1]!;
+    const { label } = transitionGeometry(a, q, q);
+    const halfWidth = (symbols.join(',').length * EDGE_LABEL_CHAR_WIDTH) / 2;
+    expect(diagramBounds(a)!.maxX).toBeCloseTo(label.x + halfWidth);
+  });
+
+  it('reaches the apex of a bent arrow, and a label outside it', () => {
+    const bent = (labelSide: 'left' | 'right') => ({
+      ...pq,
+      transitions: pq.transitions.map((t) => ({ ...t, bend: 300, labelSide })),
+    });
+    const inside = bent('right');
+    const [p, q] = inside.states as [State, State];
+    const apex = Math.min(...transitionPolyline(inside, p, q).map((point) => point.y));
+    expect(diagramBounds(inside)!.minY).toBeCloseTo(apex);
+    const outside = bent('left');
+    expect(diagramBounds(outside)!.minY).toBeLessThan(transitionGeometry(outside, p, q).label.y);
+  });
+
+  it('reaches the tail of a start arrow and the ends of a long name', () => {
+    const start = fixture({ kind: 'DFA', alphabet: '', states: ['q'], start: 'q' });
+    expect(diagramBounds(start)!.minX).toBeLessThan(-STATE_RADIUS - 20);
+    const name = 'a state with a very, very long name';
+    const long = diagramBounds(fixture({ kind: 'DFA', alphabet: '', states: [name] }))!;
+    expect(long.maxX).toBeGreaterThan(90);
+    expect(long.minX).toBe(-long.maxX);
+  });
+});
 
 describe('edgeGeometry', () => {
   it('straight edges start and end on the circle boundaries', () => {

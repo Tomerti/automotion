@@ -1,6 +1,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { diagramBounds } from '../../core/geometry';
 import { fixture } from '../../core/testing/fixtures';
 import { Diagram } from './Diagram';
 import { diagramToSvgString, svgToPng } from './exportDiagram';
@@ -60,6 +61,38 @@ describe('diagramToSvgString', () => {
     expect(text).toContain(`viewBox="${x} ${y} ${w} ${h}"`);
     expect(text).toContain(`width="${w}"`);
     expect(text).toContain(`height="${h}"`);
+  });
+
+  const frame = (a: typeof abDfa): { x: number; y: number; w: number; h: number } => {
+    cleanup();
+    const box = /viewBox="(\S+) (\S+) (\S+) (\S+)"/.exec(diagramToSvgString(renderSvg(), a))!;
+    const [x, y, w, h] = box.slice(1).map(Number) as [number, number, number, number];
+    return { x, y, w, h };
+  };
+
+  it('fits a long label beside a loop, with a margin', () => {
+    const symbols = Array.from('0123456789');
+    const loop = { id: 'q1->q1', from: 'q1', to: 'q1', symbols, loopAngle: 0 };
+    const a = { ...abDfa, transitions: [loop] };
+    const right = diagramBounds(a)!.maxX;
+    const { x, w } = frame(a);
+    expect(x + w).toBeGreaterThanOrEqual(right + 16);
+    expect(x + w).toBeLessThan(right + 18);
+  });
+
+  it('fits an arrow bent far out, with a margin', () => {
+    const a = { ...abDfa, transitions: abDfa.transitions.map((t) => ({ ...t, bend: 300 })) };
+    const { minY, maxY } = diagramBounds(a)!;
+    const { y, h } = frame(a);
+    expect(y).toBeLessThanOrEqual(minY - 16);
+    expect(y + h).toBeGreaterThanOrEqual(maxY + 16);
+  });
+
+  it('keeps the usual frame around a loop with one symbol, whichever way it points', () => {
+    for (const loopAngle of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      const loop = { id: 'q0->q0', from: 'q0', to: 'q0', symbols: ['a'], loopAngle };
+      expect(frame({ ...abDfa, transitions: [loop] })).toEqual(frame(abDfa));
+    }
   });
 
   it('resets the viewport transform', () => {
