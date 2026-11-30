@@ -8,8 +8,7 @@ Nothing in progress: pick the next task from the list below.
 
 ## Next
 
-- [ ] Upload the new `public/og.png` as the repo's social preview (GitHub's Settings → General → Social preview; by hand, since it's a separate copy)
-- [ ] `docs/screenshots/take.mjs` times out deleting the blank "Untitled": it waits for the browser's confirm, but the app asks in its own dialog since 2026-11-15. Pressing Enter after Delete fixes it (tried on a copy, which then took all three screenshots). `take-gif.mjs` has the same code (not tried)
+- [ ] Retake the README's pictures (`take.mjs` and `take-gif.mjs`, both working again): the committed ones are from 2026-11-14, before symbols in IBM Plex Mono, Tidy's wand icon, the issues chip above the run box and the feedback button
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
 
 ## Ideas (later)
@@ -18,8 +17,14 @@ Nothing in progress: pick the next task from the list below.
 
 ## Done
 
+### The picture scripts work again, and og.png renders the same every time (2026-11-30)
+
+- [x] `docs/screenshots/take.mjs` and `take-gif.mjs` confirm deleting the blank "Untitled" in the app's own dialog. They waited for the browser's confirm, which the app stopped using on 2026-11-15, so both timed out
+- [x] `docs/brand/og/og.html` loads one exact Geist file instead of Google Fonts' stylesheet. For the same URL, Google sometimes (about 1 time in 20) sends a stylesheet pointing to another build of Geist (`/l/font?kit=…`), which moves the letters slightly: that was the 783-pixel difference. `og.png` is unchanged. `@fontsource/geist` would also be steady, but it changes 422 pixels of the approved picture. The certificate's preview and the lockups still use Google's stylesheets, which didn't vary (0 of 100 and 0 of 60 requests); if one starts to, give it the same fix
+
 ### The link preview is the logo and the name (2026-11-30)
 
+- [x] Uploaded the new `public/og.png` as the repo's social preview on GitHub (by Tomer)
 - [x] `public/og.png` is the logo with "AutoMotion" under it on the dotted paper (picked by Tomer from six mockups), instead of a text column beside a cropped screenshot. Both fit in the middle square that some apps crop to, and there's no tagline, since link cards usually show the page's title next to the picture. `og:image:alt` describes the logo; the URL and size are the same, and new screenshots no longer need it re-rendered. Spec `docs/superpowers/specs/2026-11-30-link-preview-design.md`
 - [x] `docs/brand/og/render.mjs` stops with an error, before saving a picture, if a font that picture uses didn't load (`document.fonts.ready` resolves even then, so an offline render saved a fallback font)
 - [x] Deleted `docs/screenshots/run.png` and its part of `take.mjs`: only the old link preview displayed it (the README's hero is `run.gif`). `docs/brand/README.md` says which link-preview pages have copies of the logo

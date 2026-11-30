@@ -274,9 +274,12 @@ try {
   const history = page.getByRole('navigation', { name: 'History' });
   const entry = (name) => history.getByTestId('history-item').filter({ hasText: name });
   await page.getByLabel('Import file').setInputFiles(SCENES);
-  page.once('dialog', (d) => d.accept());
   await entry('Untitled').click();
   await page.keyboard.press('Delete');
+  await page
+    .getByRole('alertdialog', { name: 'Delete "Untitled"?' })
+    .getByRole('button', { name: 'Delete' })
+    .click();
   await entry('Untitled').waitFor({ state: 'detached' });
   await page
     .locator('.av-toast')

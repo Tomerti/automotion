@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <title>AutoMotion link preview</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700&display=swap"
-      rel="stylesheet"
-    />
     <style>
+      /* One exact Geist file (it has both weights). Google's stylesheet sometimes points to another
+         build of Geist, which shifts the letters slightly, so the picture changed between renders. */
+      @font-face { font-family: 'Geist'; font-weight: 500;
+        src: url('https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2') format('woff2'); }
+      @font-face { font-family: 'Geist'; font-weight: 700;
+        src: url('https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2') format('woff2'); }
       html, body { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
       svg { display: block; }
     </style>
