@@ -183,6 +183,22 @@ describe('useAutosave with another tab open', () => {
     expect(savedNames()).toEqual(['C', 'B', 'A']);
   });
 
+  it('never deletes another tab’s edit of an automaton a lesson reused here', () => {
+    open(make('Tutorial'), make('A'));
+    act(() => appStore.getState().setLessonIds(['Tutorial']));
+    add('C');
+    wait();
+    expect(savedDeletions()).toEqual(['Tutorial']);
+    // The other tab had an unsaved edit of it, so it keeps it and forgets the deletion.
+    localStorage.setItem(DELETED_KEY, '[]');
+    otherTabSaves({ ...make('Tutorial'), name: 'Edited there' }, make('C'), make('A'));
+    notify();
+    expect(names().filter((n) => n === 'Tutorial' || n === 'Edited there')).toEqual(['Tutorial']);
+    add('D');
+    wait();
+    expect(savedDeletions()).toEqual([]);
+  });
+
   it('ignores a save it cannot read', () => {
     open(make('A'));
     localStorage.setItem(STORAGE_KEY, 'not json');

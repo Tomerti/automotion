@@ -8,7 +8,10 @@ Nothing in progress: pick the next task from the list below.
 
 ## Next
 
-- [ ] Retake the README's pictures (`take.mjs` and `take-gif.mjs`, both working again): the committed ones are from 2026-11-14, before symbols in IBM Plex Mono, Tidy's wand icon, the issues chip above the run box and the feedback button
+- [ ] On a phone, the verdict banner can cover the top of a diagram: after `aab` on the DFA of `(a|b)*ab` (iPhone 13 size) it hides the top of q₁ and its loop
+- [ ] An imported file or share link whose `alphabet` lists ε (only by hand: the app never writes it) is accepted, and Convert to DFA then gives a DFA with ε-transitions
+- [ ] With the browser's storage blocked, finishing every lesson never gives the certificate: the finished lessons are only read back from localStorage (found by reading the code)
+- [ ] The README says Convert to DFA shows the NFA above the DFA; they can also be side by side
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
 
 ## Ideas (later)
@@ -16,6 +19,14 @@ Nothing in progress: pick the next task from the list below.
 - [ ] Lessons for regex → DFA, TMs, and checking an automaton against a language, as those features land
 
 ## Done
+
+### Fixes before the LinkedIn post (2026-11-30)
+
+- [x] Tabs open at the same time no longer lose each other's automata. Each tab saved its whole list over what the others had saved: opening both of the README's "Try it" links at once kept only one. A tab now merges in the others' saves before its own (`mergeSaved.ts`), and follows them as they happen, when it opens and when it's shown again. Deleted ids are saved (`automotion:deleted`), so an automaton missing from the saved list without one was overwritten by a save at the same moment, and is put back. Undo is kept for automata the other tab didn't change. If the same automaton is edited in two tabs within half a second, only one of the edits is kept. The saved automata are now read after the fonts load, right before the first render. `e2e/two-tabs.spec.ts`
+- [x] Exported and copied pictures no longer cut off long labels: the frame only counted the states' centres, so the loop in `(0|1|2|3|4|5|6|7|8|9)+`'s DFA lost most of its label. It now keeps 16 px around everything drawn, far bends and long names included (`diagramBounds` in `core/geometry.ts`). A picture where everything already had that room keeps its size
+- [x] The certificate's privacy text is right: Share on LinkedIn sends LinkedIn the certificate's link, with the name in it. The dialog says "Your name stays in your browser until you share it on LinkedIn.", and the README no longer says that no server sees the name
+- [x] The site ships `licenses.txt`: the license of every runtime dependency (the Geist and IBM Plex Mono fonts included; elkjs's entry says where its source is) and of the Lucide GitHub icon. The build writes it (`licenses/plugin.ts`) and stops if a package has no license file; both pages' HTML and the README point to it. `e2e/licenses.spec.ts`
+- [x] Retook the README's three screenshots and `run.gif`: symbols in IBM Plex Mono, Tidy's wand icon, the issues chip above the run box and the feedback button
 
 ### The picture scripts work again, and og.png renders the same every time (2026-11-30)
 

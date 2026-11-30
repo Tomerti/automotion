@@ -82,16 +82,16 @@ export function useAutosave(options: AutosaveOptions = {}): void {
       const raw = readRaw(storage);
       if (raw === lastRaw) return false;
       lastRaw = raw;
-      const stored = parseSaved(raw);
-      if (stored === null) return false;
+      const saved = parseSaved(raw);
+      if (saved === null) return false;
+      const { automata, lessonIds } = appStore.getState();
+      // Basics can reuse a saved automaton, which counts as deleting it. If another tab then saves
+      // its own edit of it, that one isn't this tab's to show (same id) or to delete.
+      const stored = saved.filter((a) => !lessonIds.includes(a.id) || synced.has(a.id));
       const deleted = new Set(loadDeleted(storage));
       const merged = mergeSaved({ ours: ownAutomata(), stored, synced, deleted });
       synced = merged.synced;
-      const { automata, lessonIds } = appStore.getState();
-      const next = [
-        ...automata.filter((a) => lessonIds.includes(a.id)),
-        ...merged.automata.filter((a) => !lessonIds.includes(a.id)),
-      ];
+      const next = [...automata.filter((a) => lessonIds.includes(a.id)), ...merged.automata];
       if (next.length !== automata.length || next.some((a, i) => a !== automata[i])) {
         adopting = true;
         try {
