@@ -240,6 +240,22 @@ describe('useAutosave with another tab open', () => {
     expect(savedNames()).toEqual(['D', 'A edited', 'C']);
   });
 
+  it('an edit that failed to save still wins over another tab’s later edit', () => {
+    open(make('A'));
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    rename('A', 'only here');
+    wait();
+    full.mockRestore();
+    openOtherTab().save(() => [make('A', 'edited there later')]);
+    notify();
+    expect(names()).toEqual(['only here']);
+    add('B');
+    wait();
+    expect(savedNames()).toEqual(['B', 'only here']);
+  });
+
   it('keeps a lesson’s automata on screen and never saves them', () => {
     open(make('A'));
     add('Lesson');
@@ -301,6 +317,13 @@ describe('useAutosave with a tab open on the version before revisions', () => {
       appStore.getState().undo();
     });
     expect(names()).toContain('A');
+  });
+
+  it('puts the revisions back after its save, even when nothing else changed', () => {
+    open(make('A'));
+    oldTabSaves(make('A'));
+    notify();
+    expect(saved()!.entries!.get('A')!.rev).toBe(1);
   });
 
   it('a change it made once doesn’t replace a later edit when it saves again', () => {

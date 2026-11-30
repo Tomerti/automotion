@@ -78,16 +78,18 @@ fixed `AnalyticsEvent` names, never anything the user typed or named. `store/` a
 
 ### `src/persistence/`
 
-- localStorage keys: `automotion:v1` (autosave), `automotion:deleted`, `automotion:lessons-done`,
-  `automotion:certificate`.
+- localStorage keys: `automotion:v1` (autosave), `automotion:lessons-done`, `automotion:certificate`.
 - Several tabs: each saves the whole list, so `useAutosave` first merges in what the others saved
-  (`mergeSaved.ts`), and also when they save or the tab is shown. It tells changes by object identity,
-  so `adoptSaved` must keep unchanged objects. A missing automaton was deleted only if its id is in
-  `automotion:deleted`; otherwise another tab overwrote it, and it's put back. An automaton edited in
-  two tabs within the same half second keeps only one of the edits.
+  (`mergeSaved.ts`), also when they save and when the tab is shown. Tabs still overwrite each other when
+  saves are a few ms apart, so the autosave adds each automaton's and deletion's revision (`revs`,
+  `deleted`; other readers ignore them). The newest always wins, and a tab that knows of something newer
+  saves it again. Missing never means deleted. Changes are told by object identity, so `adoptSaved` must
+  keep unchanged objects. A lesson's automaton must never have an id that could be saved.
+- If two tabs edit the same automaton before either hears of the other's save, one edit is lost. A
+  save that overwrote another is only repaired while a tab that knows the newer copy stays open.
 - JSON file format `{ format: "automotion", version, automata }` (`CURRENT_VERSION` 2). Every load goes
-  through `migrate()` and the zod schema; only the autosave load repairs dangling start/accepting ids,
-  imports and share links stay strict. Bump the version and extend `migrate()` for any format change.
+  through `migrate()` and the zod schema; only the autosave load repairs dangling start/accepting
+  ids and arrows, imports and share links stay strict. Bump the version and extend `migrate()` for any format change.
 - Keep the legacy paths: files tagged `"automaton-vis"` (`LEGACY_FORMAT`) and `migrateLegacyKeys()`
   (old `automaton-vis:*` keys), from before the 2026-10-29 rename.
 - `shareLink.ts`: one automaton in the URL hash (`#a=`), deflate-raw + base64url; `decodeShare` caps
