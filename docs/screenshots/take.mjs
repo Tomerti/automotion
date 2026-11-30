@@ -1,7 +1,6 @@
 // Retakes the README screenshots (at 2×) from a production build.
 // First: npm run build && npx vite preview --port 4173
 // Then:  node docs/screenshots/take.mjs [baseUrl]
-// Then:  node docs/brand/og/render.mjs (the link-preview image shows run.png)
 //
 // run.png is the whole app (the README's hero). The others close the history bar and leave out
 // the top bar, so the feature fills the picture; convert.png and minimize.png are narrow, since
