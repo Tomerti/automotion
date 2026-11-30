@@ -48,7 +48,7 @@ describe('diagramToSvgString', () => {
     expect(text).toContain('<style');
   });
 
-  it('computes the viewBox from state positions plus padding', () => {
+  it('frames an ordinary diagram by its state positions plus padding', () => {
     const xs = abDfa.states.map((s) => s.x);
     const ys = abDfa.states.map((s) => s.y);
     const r = 24 + 28 + 32;
@@ -60,6 +60,29 @@ describe('diagramToSvgString', () => {
     expect(text).toContain(`viewBox="${x} ${y} ${w} ${h}"`);
     expect(text).toContain(`width="${w}"`);
     expect(text).toContain(`height="${h}"`);
+  });
+
+  it('widens the frame for a label that reaches past it', () => {
+    const a = fixture({
+      kind: 'DFA',
+      alphabet: '0123456789',
+      states: ['q'],
+      edges: [['q', '0123456789', 'q']],
+    });
+    const { getByTestId } = render(
+      createElement(Diagram, { automaton: a, viewport: { x: 0, y: 0, zoom: 1 } }),
+    );
+    const text = diagramToSvgString(getByTestId('diagram') as unknown as SVGSVGElement, a);
+    const [, left, boxWidth] = /viewBox="(\S+) \S+ (\S+) /.exec(text)!.map(Number) as [
+      number,
+      number,
+      number,
+    ];
+    const label = getByTestId('edge-label');
+    const x = Number(label.getAttribute('x'));
+    const half = (label.textContent!.length * 9) / 2; // 9 px a character
+    expect(left).toBeLessThan(x - half - 10);
+    expect(left + boxWidth).toBeGreaterThan(x + half + 10);
   });
 
   it('resets the viewport transform', () => {

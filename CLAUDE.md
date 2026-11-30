@@ -10,6 +10,10 @@ https://tomerti.github.io/automotion/.
 - Track tasks in `PROGRESS.md`: tick items off when they're done and add follow-up tasks as they come up.
 - The link-preview images `public/og.png` and `public/certificate-og.png` are rendered from `docs/brand/og/og.html`
   and `certificate-og.html` by `node docs/brand/og/render.mjs`.
+- The build writes `third-party-licenses.txt` (`scripts/thirdPartyLicenses.ts`) from the runtime dependencies
+  in `node_modules`. Code, icons or fonts that don't come from a runtime dependency need their license added
+  there, with its text in `licenses/`; upgrading elkjs means updating `licenses/elkjs-notice.txt`, or the
+  build fails.
 
 ## Commands
 
@@ -133,5 +137,7 @@ restyling. Tests are colocated as `*.test.ts(x)`; Playwright specs live in `e2e/
 - Exports (`canvas/exportDiagram.ts`) embed those same files, only the scripts drawn (`canvas/embedFont.ts`,
   `FONT_FILES`); nothing goes to Google Fonts. If a diagram font or weight changes, update `embedFont.ts`,
   `EDGE_LABEL_CHAR_WIDTH` (`core/geometry.ts`) and the glyph ink table in `core/label.ts`.
+- A picture's frame comes from `drawnBounds` (`core/geometry.ts`), which counts text at its widest instead
+  of measuring it: anything new the diagram draws goes in there, or exports cut it off.
 - State labels sit on the alphabetic baseline at `labelBaselineOffset` (`core/label.ts`), not
   `dominant-baseline: central` (which left `q₀` ~3 px low); edge labels do use `central`.

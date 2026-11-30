@@ -1,0 +1,26 @@
+elkjs 0.12.1, Copyright (c) Kiel University and others, is available under "EPL-2.0 OR
+GPL-3.0-or-later". AutoMotion uses it, unmodified except for being bundled and minified, under the
+Eclipse Public License 2.0 (EPL-2.0), whose text is below. It is provided without warranty, and its
+contributors are not liable for damages, as sections 5 and 6 of that license say.
+
+Its source code is available under EPL-2.0:
+
+- elkjs 0.12.1: https://github.com/kieler/elkjs/tree/0.12.1
+- The Eclipse Layout Kernel 0.12.1, which elkjs compiles to JavaScript:
+  https://github.com/eclipse-elk/elk/tree/v0.12.1
+
+Compiled into elkjs along with it are parts of:
+
+- GWT 2.13.0 (https://github.com/gwtproject/gwt), Copyright Google Inc. and the GWT project's
+  authors, under the Apache License 2.0
+- Guava 31.1 (https://github.com/google/guava/tree/v31.1), Copyright The Guava Authors, under the
+  Apache License 2.0
+- EMF for GWT 2.12.4 (the Eclipse Modeling Framework, Copyright (c) IBM Corporation and others)
+  under the Eclipse Public License 1.0; its source code is available under that license at
+  https://github.com/Axellience/emfgwt and
+  https://repo1.maven.org/maven2/com/genmymodel/emf/gwt/
+- Xtext and Xtend 2.36.0's libraries, Copyright (c) itemis AG and others, under EPL-2.0; their
+  source code is available under that license at
+  https://github.com/eclipse-xtext/xtext/tree/v2.36.0
+
+The Apache License 2.0 and the Eclipse Public License 1.0 have their own sections in this file.

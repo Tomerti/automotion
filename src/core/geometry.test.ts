@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   CURVE_OFFSET,
+  EDGE_LABEL_CHAR_WIDTH,
   HIT_MARGIN,
   STATE_RADIUS,
   bestLoopAngle,
+  drawnBounds,
   edgeGeometry,
   hitState,
   labelFontSize,
@@ -15,7 +17,7 @@ import {
   transitionGeometry,
   transitionPolyline,
 } from './geometry';
-import type { State } from './model';
+import type { Automaton, State, Transition } from './model';
 import { fixture } from './testing/fixtures';
 
 const O = { x: 0, y: 0 };
@@ -299,5 +301,91 @@ describe('transitionPolyline', () => {
       expect(Math.hypot(end.x - q.x, end.y - q.y)).toBeCloseTo(STATE_RADIUS);
     }
     expect(Math.hypot(pts[4]!.x - q.x, pts[4]!.y - q.y)).toBeGreaterThan(STATE_RADIUS + 20);
+  });
+});
+
+describe('drawnBounds', () => {
+  /** One state at the origin, named `label`. */
+  const named = (label: string): Automaton => {
+    const a = fixture({ kind: 'NFA', alphabet: 'a', states: ['p'] });
+    return { ...a, states: a.states.map((s) => ({ ...s, label })) };
+  };
+  /** p at the origin and q below it, with one transition from p. */
+  const drawn = (to: 'p' | 'q', symbols: string, own: Partial<Transition> = {}): Automaton => {
+    const a = fixture({
+      kind: 'NFA',
+      alphabet: symbols,
+      states: ['p', 'q'],
+      edges: [['p', symbols, to]],
+    });
+    return {
+      ...a,
+      states: a.states.map((s) => ({ ...s, x: 0, y: s.id === 'p' ? 0 : 160 })),
+      transitions: a.transitions.map((t) => ({ ...t, ...own })),
+    };
+  };
+  const width = (a: Automaton): number => {
+    const b = drawnBounds(a)!;
+    return b.maxX - b.minX;
+  };
+  const r = STATE_RADIUS;
+
+  it('is null without states', () => {
+    expect(drawnBounds(fixture({ kind: 'DFA', alphabet: 'a', states: [] }))).toBeNull();
+  });
+
+  it('is the circle of a lone state with a short name', () => {
+    expect(drawnBounds(named('q_0'))).toEqual({ minX: -r, minY: -r, maxX: r, maxY: r });
+  });
+
+  it('covers a name wider than its circle, even in the widest letters', () => {
+    // At the smallest label size, 10 px: W is 0.97 em in Geist, an emoji 1.37 em.
+    expect(width(named('W'.repeat(30)))).toBeGreaterThanOrEqual(30 * 9.7);
+    expect(width(named('😀'.repeat(30)))).toBeGreaterThanOrEqual(30 * 13.7);
+  });
+
+  it('counts a name’s subscripts at their smaller size', () => {
+    const zeros = '0'.repeat(30);
+    expect(width(named(`q_{${zeros}}`))).toBeLessThan(width(named(`q${zeros}`)));
+  });
+
+  it('covers the whole of a long edge label', () => {
+    const a = drawn('p', '0123456789', { loopAngle: -Math.PI / 2 });
+    const [p] = a.states as [State];
+    const { label } = transitionGeometry(a, p, p);
+    const half = ('0,1,2,3,4,5,6,7,8,9'.length * EDGE_LABEL_CHAR_WIDTH) / 2;
+    const b = drawnBounds(a)!;
+    expect(b.minX).toBeLessThanOrEqual(label.x - half);
+    expect(b.maxX).toBeGreaterThanOrEqual(label.x + half);
+    expect(b.minY).toBeLessThan(label.y);
+  });
+
+  it('leaves room for symbols wider than IBM Plex Mono’s', () => {
+    const a = drawn('p', '漢字語文学校日本', { loopAngle: -Math.PI / 2 });
+    // Eight symbols 15 px wide, and seven commas.
+    expect(width(a)).toBeGreaterThanOrEqual(8 * 15 + 7 * EDGE_LABEL_CHAR_WIDTH);
+  });
+
+  it('covers a far-bent arrow', () => {
+    const a = drawn('q', 'a', { bend: 240 });
+    const [p, q] = a.states as [State, State];
+    const xs = transitionPolyline(a, p, q).map((pt) => pt.x);
+    const b = drawnBounds(a)!;
+    expect(b.minX).toBeLessThanOrEqual(Math.min(...xs));
+    expect(b.maxX).toBeGreaterThanOrEqual(Math.max(...xs));
+    expect(width(a)).toBeGreaterThan(200);
+  });
+
+  it('covers a start arrow, whichever way it comes from', () => {
+    const a = { ...named('p'), starts: ['p'] };
+    expect(drawnBounds(a)!.minX).toBe(-r - 32);
+    const fromBelow = { ...a, states: a.states.map((s) => ({ ...s, startAngle: Math.PI / 2 })) };
+    expect(drawnBounds(fromBelow)!.maxY).toBe(r + 32);
+  });
+
+  it('skips a transition or a start whose state is gone', () => {
+    const a = drawn('q', 'a');
+    const gone = { ...a, states: a.states.slice(0, 1), starts: ['q'] };
+    expect(drawnBounds(gone)).toEqual(drawnBounds(named('p')));
   });
 });

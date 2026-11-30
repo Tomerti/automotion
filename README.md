@@ -161,4 +161,6 @@ npm run build      # type-check and build into dist/
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The libraries, fonts and icon the site includes keep their own licenses, listed in
+[third-party-licenses.txt](https://tomerti.github.io/automotion/third-party-licenses.txt): the
+build puts it together from the installed packages and [`licenses/`](licenses).

@@ -1,9 +1,10 @@
 import type { Automaton } from '../../core/model';
-import { STATE_RADIUS } from '../../core/geometry';
+import { drawnBounds, STATE_RADIUS } from '../../core/geometry';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PADDING = 32;
-const LOOP_ALLOWANCE = 28; // room for self-loops and edge labels around a state
+const LOOP_ALLOWANCE = 28; // room for self-loops and short edge labels around a state
+const DRAWN_MARGIN = 16; // blank space kept around anything that reaches past that room
 
 /** Elements that exist only for pointer interaction. */
 const INTERACTION_ONLY =
@@ -34,17 +35,27 @@ function resolveCustomProperties(css: string): string {
   }
 }
 
+/**
+ * The part of the diagram a picture shows: the states with a fixed room around them, wider where
+ * something drawn (a long label or name, a far-bent arrow) reaches further.
+ */
+function pictureFrame(a: Automaton): { minX: number; minY: number; width: number; height: number } {
+  const reach = STATE_RADIUS + LOOP_ALLOWANCE + PADDING;
+  const drawn = drawnBounds(a);
+  if (drawn === null) return { minX: 0, minY: 0, width: 2 * reach, height: 2 * reach };
+  const xs = a.states.map((s) => s.x);
+  const ys = a.states.map((s) => s.y);
+  const minX = Math.min(Math.min(...xs) - reach, Math.floor(drawn.minX - DRAWN_MARGIN));
+  const minY = Math.min(Math.min(...ys) - reach, Math.floor(drawn.minY - DRAWN_MARGIN));
+  const maxX = Math.max(Math.max(...xs) + reach, Math.ceil(drawn.maxX + DRAWN_MARGIN));
+  const maxY = Math.max(Math.max(...ys) + reach, Math.ceil(drawn.maxY + DRAWN_MARGIN));
+  return { minX, minY, width: maxX - minX, height: maxY - minY };
+}
+
 /** Standalone SVG text of the diagram: fitted viewBox, resolved colours, no interaction chrome. */
 export function diagramToSvgString(svg: SVGSVGElement, automaton: Automaton): string {
   const clone = svg.cloneNode(true) as SVGSVGElement;
-
-  const reach = STATE_RADIUS + LOOP_ALLOWANCE + PADDING;
-  const xs = automaton.states.map((s) => s.x);
-  const ys = automaton.states.map((s) => s.y);
-  const minX = xs.length > 0 ? Math.min(...xs) - reach : 0;
-  const minY = ys.length > 0 ? Math.min(...ys) - reach : 0;
-  const width = xs.length > 0 ? Math.max(...xs) + reach - minX : 2 * reach;
-  const height = ys.length > 0 ? Math.max(...ys) + reach - minY : 2 * reach;
+  const { minX, minY, width, height } = pictureFrame(automaton);
 
   clone.setAttribute('xmlns', SVG_NS);
   clone.setAttribute('viewBox', `${minX} ${minY} ${width} ${height}`);

@@ -1,4 +1,4 @@
-import { labelDisplayText } from './label';
+import { labelDisplayText, parseLabel, SUB_SCALE } from './label';
 import type { Automaton, LabelSide, State, StateId } from './model';
 
 export type Point = { x: number; y: number };
@@ -22,6 +22,7 @@ const LABEL_FILL = 0.85; // share of the circle's diameter a label may span
  * always has.
  */
 export const EDGE_LABEL_CHAR_WIDTH = 9;
+const EDGE_LABEL_FONT_SIZE = 15;
 const EDGE_LABEL_HALF_HEIGHT = EDGE_LABEL_CHAR_WIDTH / 2;
 const LABEL_CLEARANCE = 9.5;
 const START_ARROW_LENGTH = 32;
@@ -321,6 +322,65 @@ export function startArrowGeometry(
   const tail = polar(center, STATE_RADIUS + START_ARROW_LENGTH, angle);
   const endAngle = angle > 0 ? angle - Math.PI : angle + Math.PI;
   return { d: `M ${pt(tail)} L ${pt(end)}`, end, endAngle };
+}
+
+/**
+ * The most a character can take up, in ems. For Geist (state names), a little over the widest
+ * letter of each group as measured at weight 500; edge labels are IBM Plex Mono, which has one
+ * width for all of ASCII. Other characters may come from a system font: letters are up to 1.1 em
+ * (Œ), and from the East Asian scripts on, 1 em, or 1.4 em for an emoji.
+ */
+function maxCharWidth(ch: string, mono: boolean): number {
+  const code = ch.codePointAt(0) ?? 0;
+  if (code >= 0x1100) return 1.4;
+  if (code > 0x7e) return 1.1;
+  if (mono) return EDGE_LABEL_CHAR_WIDTH / EDGE_LABEL_FONT_SIZE;
+  return /[A-Zmw@%]/.test(ch) ? 1 : 0.7;
+}
+
+function maxTextWidth(text: string, fontSize: number, mono: boolean): number {
+  return Array.from(text).reduce((sum, ch) => sum + maxCharWidth(ch, mono) * fontSize, 0);
+}
+
+export type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
+
+/**
+ * A box around all the diagram draws: states and their names, transitions and their labels, and
+ * start arrows (line widths and arrowheads stick out of it by a few px). Null without states. Text
+ * is counted at its widest rather than measured, so the box depends on the automaton alone.
+ */
+export function drawnBounds(a: Automaton): Bounds | null {
+  if (a.states.length === 0) return null;
+  const b: Bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  const add = (p: Point, halfWidth = 0, halfHeight = 0): void => {
+    b.minX = Math.min(b.minX, p.x - halfWidth);
+    b.maxX = Math.max(b.maxX, p.x + halfWidth);
+    b.minY = Math.min(b.minY, p.y - halfHeight);
+    b.maxY = Math.max(b.maxY, p.y + halfHeight);
+  };
+  const stateById = new Map(a.states.map((s) => [s.id, s]));
+
+  for (const s of a.states) {
+    const fontSize = labelFontSize(s.label);
+    const nameWidth = parseLabel(s.label).reduce(
+      (sum, seg) => sum + maxTextWidth(seg.text, fontSize * (seg.sub ? SUB_SCALE : 1), false),
+      0,
+    );
+    add(s, Math.max(STATE_RADIUS, nameWidth / 2), STATE_RADIUS);
+  }
+  for (const id of a.starts) {
+    const s = stateById.get(id);
+    if (s) add(polar(s, STATE_RADIUS + START_ARROW_LENGTH, s.startAngle ?? START_ANGLE));
+  }
+  for (const t of a.transitions) {
+    const from = stateById.get(t.from);
+    const to = stateById.get(t.to);
+    if (!from || !to) continue;
+    for (const p of transitionPolyline(a, from, to)) add(p);
+    const width = maxTextWidth(t.symbols.join(','), EDGE_LABEL_FONT_SIZE, true);
+    add(transitionGeometry(a, from, to).label, width / 2, EDGE_LABEL_FONT_SIZE / 2);
+  }
+  return b;
 }
 
 /** Whether `p` hits the state at `center`: its circle plus HIT_MARGIN. */
