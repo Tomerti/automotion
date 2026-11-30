@@ -9,6 +9,7 @@ Nothing in progress: pick the next task from the list below.
 ## Next
 
 - [ ] Upload the new `public/og.png` as the repo's social preview (GitHub's Settings → General → Social preview; by hand, since it's a separate copy)
+- [ ] Decide what to do with `docs/screenshots/run.png`: only the old link preview displayed it (the README's hero is `run.gif`). Either delete it with its part of `take.mjs` (keep the "Ends in ab (NFA)" scene, which the convert shot uses), or keep it. Either way, fix the notes in `docs/brand/README.md` and `take.mjs` that call it a README picture (if it's deleted, also the mention in `take-gif.mjs`)
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
 
 ## Ideas (later)
