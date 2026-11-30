@@ -9,7 +9,7 @@ Nothing in progress: pick the next task from the list below.
 ## Next
 
 - [ ] Upload the new `public/og.png` as the repo's social preview (GitHub's Settings → General → Social preview; by hand, since it's a separate copy)
-- [ ] Decide what to do with `docs/screenshots/run.png`: only the old link preview displayed it (the README's hero is `run.gif`). Either delete it with its part of `take.mjs` (keep the "Ends in ab (NFA)" scene, which the convert shot uses), or keep it. Either way, fix the notes in `docs/brand/README.md` and `take.mjs` that call it a README picture (if it's deleted, also the mention in `take-gif.mjs`)
+- [ ] `docs/screenshots/take.mjs` times out deleting the blank "Untitled": it waits for the browser's confirm, but the app asks in its own dialog since 2026-11-15. Pressing Enter after Delete fixes it (tried on a copy, which then took all three screenshots). `take-gif.mjs` has the same code (not tried)
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
 
 ## Ideas (later)
@@ -21,6 +21,8 @@ Nothing in progress: pick the next task from the list below.
 ### The link preview is the logo and the name (2026-11-30)
 
 - [x] `public/og.png` is the logo with "AutoMotion" under it on the dotted paper (picked by Tomer from six mockups), instead of a text column beside a cropped screenshot. Both fit in the middle square that some apps crop to, and there's no tagline, since link cards usually show the page's title next to the picture. `og:image:alt` describes the logo; the URL and size are the same, and new screenshots no longer need it re-rendered. Spec `docs/superpowers/specs/2026-11-30-link-preview-design.md`
+- [x] `docs/brand/og/render.mjs` stops with an error, before saving a picture, if a font that picture uses didn't load (`document.fonts.ready` resolves even then, so an offline render saved a fallback font)
+- [x] Deleted `docs/screenshots/run.png` and its part of `take.mjs`: only the old link preview displayed it (the README's hero is `run.gif`). `docs/brand/README.md` says which link-preview pages have copies of the logo
 
 ### Send feedback, and the GitHub icon opens the repo (2026-11-29)
 

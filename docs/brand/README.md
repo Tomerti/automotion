@@ -31,9 +31,10 @@ The orange is `#f76707`, the app's run highlighter, in both themes: the loop and
 All of these need Playwright Chromium (`npx playwright install chromium`) and network for Geist.
 
 1. `node docs/brand/render.mjs`: the lockup PNGs, after changing a lockup SVG.
-2. `node docs/screenshots/take.mjs`: the README screenshots, `run.png` included, and
+2. `node docs/screenshots/take.mjs`: the README screenshots, and
    `node docs/screenshots/take-gif.mjs`: the README's animated hero, `run.gif` (see either script
    for the preview server it needs).
 3. `node docs/brand/og/render.mjs`: the link-preview images (the app's and the certificate's), after
-   changing either page in `og/`. Both pages have their own copy of the mark, so a change to the
-   logo goes in them too.
+   changing either page in `og/`. It doesn't save a picture whose fonts didn't load. A change to the
+   logo goes in these pages too: `og.html` has one copy of the mark, `certificate-og.html` has two
+   (beside the name and in the seal).

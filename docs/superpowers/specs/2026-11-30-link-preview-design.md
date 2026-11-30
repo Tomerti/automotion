@@ -60,8 +60,8 @@ The files (Claude's calls):
 
 - `docs/brand/og/og.html`: replaced with this picture as inline SVG. Geist still comes from Google
   Fonts (weights 500 and 700), as in the other brand sources.
-- `public/og.png`: rendered by `node docs/brand/og/render.mjs`, which needs no changes. It renders
-  the certificate's preview too; if that file changes, the change is not committed.
+- `public/og.png`: rendered by `node docs/brand/og/render.mjs`. It renders the certificate's preview
+  too; if that file changes, the change is not committed.
 - `index.html`: `og:image:alt` becomes "The AutoMotion logo: a start arrow into an accepting state
   with a self-loop". The image's URL and size stay the same.
 - `docs/brand/README.md`: `og.png` is the logo and the name, with no screenshot. It is re-rendered
@@ -83,3 +83,12 @@ The files (Claude's calls):
   upload the new one (the repo's Settings → General → Social preview).
 - Apps cache previews, so links may show the old picture for a while. The URL stays the same: a new
   file name wouldn't refresh cards that apps have already saved.
+
+## Follow-ups added later
+
+Tomer asked for the follow-ups from the first version to be fixed in the same PR:
+
+- `render.mjs` stops with an error, before saving a page's picture, if a font it uses didn't load.
+- `docs/screenshots/run.png` and its part of `take.mjs` are deleted, since only the old preview
+  displayed it. The notes that mentioned it are fixed.
+- `docs/brand/README.md` says the certificate's preview page has two copies of the logo.
