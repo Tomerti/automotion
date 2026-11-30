@@ -126,9 +126,7 @@ Press **?** in the app to see every control.
   [GoatCounter](https://www.goatcounter.com): no cookies, and nothing you type or draw is sent.
 - **Feedback.** **Send feedback** (the speech bubble in the top bar) opens an issue on GitHub. A
   bug report includes a link to your automaton only if you leave its box ticked.
-- **Your certificate's name** stays in your browser too, until you press **Share on LinkedIn**:
-  that sends LinkedIn the link to your certificate, with your name in it. When someone opens the
-  link, the name isn't sent to AutoMotion's site (it comes after the `#`).
+- **Your certificate's name** stays in your browser too, unless you share it.
 - **Phones** can build an automaton from a regex, open share links and run words; drawing by hand
   needs a mouse and keyboard.
 
