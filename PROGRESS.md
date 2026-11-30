@@ -8,7 +8,6 @@ Nothing in progress: pick the next task from the list below.
 
 ## Next
 
-- [ ] Retake the README's pictures (`take.mjs` and `take-gif.mjs`, both working again): the committed ones are from 2026-11-14, before symbols in IBM Plex Mono, Tidy's wand icon, the issues chip above the run box and the feedback button
 - [ ] A state's name can still drop one device pixel when its rename input opens at some zooms (2 of 11 zoom levels at 125%, 5 at 150%, in Chrome): there the SVG label and the HTML input rasterize the text differently (the ink also moves sideways), which no input position can cancel. Gone for good only if the text being edited is drawn by the SVG itself, with the input's own text invisible (the caret and selection stay the input's)
 
 ## Ideas (later)
@@ -16,6 +15,12 @@ Nothing in progress: pick the next task from the list below.
 - [ ] Lessons for regex → DFA, TMs, and checking an automaton against a language, as those features land
 
 ## Done
+
+### Whole labels in exported pictures, third-party licenses, new README pictures (2026-11-30)
+
+- [x] Export PNG, Export SVG and Copy image cut off whatever reached more than 84 px past the outermost states' centres: long edge labels (`(0|1|2|3|4|5|6|7|8|9)+` stopped after `0,1,`), long state names, far-bent arrows and wide symbols. The frame came from the states' centres alone. It now also takes in everything drawn (`drawnBounds`, `core/geometry.ts`) and 16 px around it. Text counts at its widest rather than measured, so the picture still depends on the automaton alone, and pictures that already had that room keep their size. `e2e/export-frame.spec.ts` checks that no ink comes near the edge of any of the three
+- [x] The site carries `third-party-licenses.txt` (it had no notices): the license of every runtime dependency (OFL for Geist and IBM Plex Mono, EPL-2.0 for elkjs, MIT for the rest), read from `node_modules` at build time (`scripts/thirdPartyLicenses.ts`), and of the helpers Vite and Rolldown add. `licenses/` holds what no package says: Lucide's (the GitHub icon; ISC, and Feather's MIT), where elkjs's and ELK's source is, and what is compiled into elkjs (GWT and Guava, Apache-2.0; EMF, EPL-1.0; Xtext, EPL-2.0). An elkjs upgrade stops the build until `licenses/elkjs-notice.txt` is updated. Both pages name the file in an HTML comment and the README links to it; `e2e/licenses.spec.ts` checks the texts
+- [x] Retook the README's three screenshots and `run.gif`: symbols in IBM Plex Mono, Tidy's wand icon, the issues chip above the run box and the feedback button
 
 ### The picture scripts work again, and og.png renders the same every time (2026-11-30)
 
