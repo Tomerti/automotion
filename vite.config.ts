@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { licenses } from './licenses/plugin.ts';
 
 /** The Latin font files of `src/ui/fonts.ts` (Geist 400–700, IBM Plex Mono 400 and 500). */
 const FIRST_SCREEN_FONT = /^assets\/(geist|ibm-plex-mono)-latin-\d00-normal-[\w-]+\.woff2$/;
@@ -54,7 +55,7 @@ function packageVersion(): string {
 // https://vite.dev/config/
 export default defineConfig({
   base: '/automotion/',
-  plugins: [react(), preloadFonts()],
+  plugins: [react(), preloadFonts(), licenses()],
   // The version that feedback issues carry (`ui/shell/feedback.ts`).
   define: { __APP_VERSION__: JSON.stringify(packageVersion()) },
   build: {

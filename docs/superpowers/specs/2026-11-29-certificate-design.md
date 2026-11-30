@@ -83,8 +83,9 @@ JavaScript and drops the URL's `#…` part, so a static site can't show each use
 
 ### The name and date
 
-- Name box labelled "Name on the certificate", with "Your name stays in your browser." under it. It
-  fills the certificate as it's typed. Empty: the certificate shows a muted "Your name" and Share is
+- Name box labelled "Name on the certificate", with "Your name stays in your browser until you share
+  it on LinkedIn." under it (Share puts the link, name included, in LinkedIn's `?text=`). It fills
+  the certificate as it's typed. Empty: the certificate shows a muted "Your name" and Share is
   disabled, its tooltip saying "Type your name first".
 - Saved under a new key `automotion:certificate` as `{ name, date }` (best effort, like
   `lessonsDone.ts`; storage may be blocked). `date` (ISO `YYYY-MM-DD`) is set the first time the

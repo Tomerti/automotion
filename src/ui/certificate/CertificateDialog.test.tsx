@@ -20,7 +20,9 @@ it('earned: its title, line and confetti, and the name fills the certificate as 
   render(<CertificateDialog mode="earned" onClose={() => {}} />);
   const dialog = screen.getByRole('dialog', { name: 'All lessons complete!' });
   expect(dialog).toHaveTextContent("You finished all seven. Here's your certificate.");
-  expect(dialog).toHaveTextContent('Your name stays in your browser.');
+  expect(dialog).toHaveTextContent(
+    'Your name stays in your browser until you share it on LinkedIn.',
+  );
   expect(dialog.querySelector('.av-confetti')).not.toBeNull();
   await userEvent.type(screen.getByLabelText('Name on the certificate'), 'Dana Cohen');
   expect(screen.getByTestId('certificate-name')).toHaveTextContent('Dana Cohen');

@@ -126,8 +126,9 @@ Press **?** in the app to see every control.
   [GoatCounter](https://www.goatcounter.com): no cookies, and nothing you type or draw is sent.
 - **Feedback.** **Send feedback** (the speech bubble in the top bar) opens an issue on GitHub. A
   bug report includes a link to your automaton only if you leave its box ticked.
-- **Your certificate's name** stays in your browser too, except inside the link you choose to
-  share (after the `#`, which no server sees).
+- **Your certificate's name** stays in your browser too, until you press **Share on LinkedIn**:
+  that sends LinkedIn the link to your certificate, with your name in it. When someone opens the
+  link, the name isn't sent to AutoMotion's site (it comes after the `#`).
 - **Phones** can build an automaton from a regex, open share links and run words; drawing by hand
   needs a mouse and keyboard.
 
@@ -161,4 +162,5 @@ npm run build      # type-check and build into dist/
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The fonts, libraries and GitHub icon the site ships have their own licenses, all in
+[licenses.txt](https://tomerti.github.io/automotion/licenses.txt).

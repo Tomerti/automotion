@@ -78,7 +78,13 @@ fixed `AnalyticsEvent` names, never anything the user typed or named. `store/` a
 
 ### `src/persistence/`
 
-- localStorage keys: `automotion:v1` (autosave), `automotion:lessons-done`, `automotion:certificate`.
+- localStorage keys: `automotion:v1` (autosave), `automotion:deleted`, `automotion:lessons-done`,
+  `automotion:certificate`.
+- Several tabs: each saves the whole list, so `useAutosave` first merges in what the others saved
+  (`mergeSaved.ts`), and also when they save or the tab is shown. It tells changes by object identity,
+  so `adoptSaved` must keep unchanged objects. A missing automaton was deleted only if its id is in
+  `automotion:deleted`; otherwise another tab overwrote it, and it's put back. An automaton edited in
+  two tabs within the same half second keeps only one of the edits.
 - JSON file format `{ format: "automotion", version, automata }` (`CURRENT_VERSION` 2). Every load goes
   through `migrate()` and the zod schema; only the autosave load repairs dangling start/accepting ids,
   imports and share links stay strict. Bump the version and extend `migrate()` for any format change.
@@ -120,8 +126,16 @@ fixed `AnalyticsEvent` names, never anything the user typed or named. `store/` a
 Interactive elements have stable `data-testid`s and accessible names that e2e relies on: keep them when
 restyling. Tests are colocated as `*.test.ts(x)`; Playwright specs live in `e2e/`.
 
+### Licenses
+
+The build writes `licenses.txt` (`licenses/plugin.ts`): the licenses of all runtime dependencies, fonts
+included, plus those copied by hand into `licenses/` (Lucide). Copying in someone else's icon or code
+means adding its license there.
+
 ### Theme, fonts and export
 
+- A picture's frame (`exportFrame`, `canvas/exportDiagram.ts`) fits `diagramBounds` (`core/geometry.ts`),
+  never `getBBox`: its size comes from the automaton alone. Anything new the diagram draws goes in there.
 - Theme tokens are in `ui/theme.css`. Diagram colors must go through CSS custom properties with plain
   fallbacks: SVG/PNG export resolves `var()` against a hidden `.av-theme-light` probe, so exports always
   use the light palette.

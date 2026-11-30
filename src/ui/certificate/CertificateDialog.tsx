@@ -93,7 +93,7 @@ export function CertificateDialog({
           }}
         />
         <p id={`${id}-note`} className="av-certificate-note">
-          Your name stays in your browser.
+          Your name stays in your browser until you share it on LinkedIn.
         </p>
         <div className="av-welcome-actions">
           <button
