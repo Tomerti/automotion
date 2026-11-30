@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../core/testing/fixtures';
 import { parseFile, serialize } from './fileFormat';
+import type { SavedEntry } from './mergeSaved';
 import { migrate } from './migrate';
 import {
   BACKUP_KEY,
@@ -8,6 +9,8 @@ import {
   STORAGE_KEY,
   loadFromStorage,
   migrateLegacyKeys,
+  parseSavedList,
+  saveList,
   saveToStorage,
 } from './storage';
 import { memoryStorage } from './testing/memoryStorage';
@@ -365,6 +368,33 @@ describe('storage', () => {
     expect(r.automata.map((x) => x.name)).toEqual(['Sample', 'B']);
     expect(r.automata[1]?.transitions).toEqual(r.automata[0]?.transitions);
     expect(s.getItem(BACKUP_KEY)).toBeNull();
+  });
+
+  it('saves each automaton’s revision and the latest 500 deletions with the list', () => {
+    const a = sample();
+    const entries: [string, SavedEntry][] = [[a.id, { rev: 7, automaton: a }]];
+    for (let i = 0; i < 501; i++) entries.push([`gone${i}`, { rev: i, automaton: null }]);
+    const s = memoryStorage({});
+    const raw = saveList(s, [a], new Map(entries));
+    expect(raw).toBe(s.getItem(STORAGE_KEY));
+    const list = parseSavedList(raw)!;
+    expect(list.automata).toEqual([a]);
+    expect(list.entries!.get(a.id)).toEqual({ rev: 7, automaton: a });
+    expect(list.entries!.has('gone0')).toBe(false);
+    expect(list.entries!.get('gone500')).toEqual({ rev: 500, automaton: null });
+    // A version that doesn't know about revisions still reads the list.
+    expect(parseFile(raw!, new Set())).toEqual({ ok: true, automata: [a] });
+  });
+
+  it('reads a list without revisions, or with broken ones, as one without them', () => {
+    const a = sample();
+    const file = { format: 'automotion', version: 2, automata: [a] };
+    for (const extra of [{}, { revs: { [a.id]: 'x' }, deleted: {} }, { revs: [], deleted: 1 }]) {
+      const list = parseSavedList(JSON.stringify({ ...file, ...extra }));
+      expect(list).toEqual({ automata: [a], entries: null });
+    }
+    expect(parseSavedList(null)).toBeNull();
+    expect(parseSavedList('{oops')).toBeNull();
   });
 
   it('survives corrupted storage and keeps a backup', () => {

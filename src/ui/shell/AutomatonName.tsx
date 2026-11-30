@@ -9,18 +9,21 @@ import { appStore, useAppStore } from '../../store/store';
 export function AutomatonName(): React.JSX.Element {
   const current = useAppStore((s) => s.automata.find((a) => a.id === s.activeId));
   const tracing = useAppStore((s) => s.trace !== null);
-  const [renaming, setRenaming] = useState(false);
+  // By id: another tab can delete the open automaton midway, which opens a different one.
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const renaming = current !== undefined && current.id === renamingId;
 
-  const commit = (name: string): void => {
-    setRenaming(false);
+  const commit = (id: string, name: string): void => {
+    setRenamingId(null);
     const trimmed = name.trim();
-    if (!current || trimmed === '' || trimmed === current.name) return;
-    appStore.getState().edit((a) => renameAutomaton(a, trimmed));
+    const { activeId, edit } = appStore.getState();
+    if (activeId !== id || trimmed === '' || trimmed === current?.name) return;
+    edit((a) => renameAutomaton(a, trimmed));
   };
 
   return (
     <div className="av-switcher">
-      {renaming && current ? (
+      {renaming ? (
         <input
           className="av-switcher-input"
           aria-label="Automaton name"
@@ -28,7 +31,7 @@ export function AutomatonName(): React.JSX.Element {
           size={Math.max(8, current.name.length + 1)}
           autoFocus
           onFocus={(e) => e.currentTarget.select()}
-          onBlur={(e) => commit(e.currentTarget.value)}
+          onBlur={(e) => commit(current.id, e.currentTarget.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur();
             else if (e.key === 'Escape') {
@@ -44,7 +47,7 @@ export function AutomatonName(): React.JSX.Element {
           className="av-switcher-name"
           title={tracing ? undefined : 'Rename'}
           disabled={!current || tracing}
-          onClick={() => setRenaming(true)}
+          onClick={() => setRenamingId(current?.id ?? null)}
         >
           {current?.name ?? 'No automaton'}
         </button>

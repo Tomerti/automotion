@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runWord } from '../../core/run';
@@ -59,6 +59,19 @@ describe('AutomatonName', () => {
     await user.keyboard('blurred');
     await user.click(screen.getByRole('button', { name: 'elsewhere' }));
     expect(names()[0]).toBe('blurred');
+  });
+  it('a rename ends when another automaton opens, and never renames that one', async () => {
+    const user = userEvent.setup();
+    resetAppStore({ automata: two(), activeId: 'one' });
+    render(<AutomatonName />);
+    await user.click(screen.getByRole('button', { name: 'one' }));
+    await user.keyboard('new name for one');
+    const input = screen.getByRole('textbox');
+    // As when another tab deletes the open automaton.
+    act(() => appStore.getState().adoptSaved(appStore.getState().automata.slice(1)));
+    fireEvent.blur(input);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(names()).toEqual(['two']);
   });
   it('the name cannot be renamed while a trace is open', () => {
     const d = fixture({

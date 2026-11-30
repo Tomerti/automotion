@@ -1,14 +1,25 @@
+import { z } from 'zod';
 import type { Automaton } from '../core/model';
 import { emptyAutomaton } from '../core/model';
 import { parseFile, serialize } from './fileFormat';
+import type { SavedEntries, SavedEntry } from './mergeSaved';
 import { isUntouchedOldExample } from './oldExamples';
 
 export const STORAGE_KEY = 'automotion:v1';
 export const BACKUP_KEY = 'automotion:v1:corrupt-backup';
-/** Ids of deleted automata, newest last, so that other open tabs drop them (`mergeSaved`). */
-export const DELETED_KEY = 'automotion:deleted';
 /** Open tabs hear of a deletion right away, so only recent ones matter. */
 const MAX_DELETED = 500;
+
+const rev = z.number().int().nonnegative();
+/**
+ * What the autosave adds to the file format, for `mergeSaved`: revisions and deletions by id. Other
+ * readers, older versions included, ignore it, and a list saved by one of those lacks it.
+ */
+const revisionsSchema = z.object({
+  revs: z.record(z.string(), rev),
+  deleted: z.record(z.string(), rev),
+});
+
 /** Set once the first release's untouched example automata have been removed. */
 export const OLD_EXAMPLES_CHECKED_KEY = 'automotion:old-examples-checked';
 
@@ -97,23 +108,52 @@ export function loadFromStorage(storage: Storage | null): {
   return { automata: blank(), warning: CORRUPT_WARNING };
 }
 
-/** The ids in `DELETED_KEY`; none when there are none or they can't be read. */
-export function loadDeleted(storage: Storage | null): string[] {
-  try {
-    const ids: unknown = JSON.parse(storage?.getItem(DELETED_KEY) ?? '[]');
-    return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : [];
-  } catch {
-    return [];
-  }
+export interface SavedList {
+  automata: Automaton[];
+  /** The same automata, in their order, then the deletions; `null` in a list without revisions. */
+  entries: SavedEntries | null;
 }
 
-/** Save `next` as the deleted ids, unless it is `before`. Best-effort: at worst one comes back. */
-export function saveDeleted(storage: Storage | null, before: string[], next: string[]): void {
-  if (next.length === before.length && next.every((id, i) => id === before[i])) return;
+/** The list in the saved text; `null` when there is none or it can't be read. */
+export function parseSavedList(raw: string | null): SavedList | null {
+  const parsed = raw === null ? null : parseFile(raw, new Set(), { repair: true });
+  if (raw === null || !parsed?.ok) return null;
+  const { automata } = parsed;
+  const revisions = revisionsSchema.safeParse(JSON.parse(raw));
+  if (!revisions.success) return { automata, entries: null };
+  const revs = new Map(Object.entries(revisions.data.revs));
+  const entries = new Map<string, SavedEntry>();
+  for (const a of automata) entries.set(a.id, { rev: revs.get(a.id) ?? 0, automaton: a });
+  for (const [id, rev] of Object.entries(revisions.data.deleted)) {
+    if (!entries.has(id)) entries.set(id, { rev, automaton: null });
+  }
+  return { automata, entries };
+}
+
+/**
+ * Save `automata` with their revisions and the latest deletions from `entries`: all in one value,
+ * so they can't get out of step. The saved text, or `null` if saving failed.
+ */
+export function saveList(
+  storage: Storage | null,
+  automata: readonly Automaton[],
+  entries: SavedEntries,
+): string | null {
+  const revs = automata.map((a) => [a.id, entries.get(a.id)?.rev ?? 0]);
+  const deleted = [...entries]
+    .filter(([, entry]) => entry.automaton === null)
+    .slice(-MAX_DELETED)
+    .map(([id, entry]) => [id, entry.rev]);
+  const text = serialize([...automata], {
+    revs: Object.fromEntries(revs),
+    deleted: Object.fromEntries(deleted),
+  });
+  if (storage === null) return null;
   try {
-    storage?.setItem(DELETED_KEY, JSON.stringify(next.slice(-MAX_DELETED)));
+    storage.setItem(STORAGE_KEY, text);
+    return text;
   } catch {
-    // Storage may be unavailable or full.
+    return null;
   }
 }
 

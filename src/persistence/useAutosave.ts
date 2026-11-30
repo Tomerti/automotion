@@ -1,15 +1,9 @@
 import { useEffect, useRef } from 'react';
 import type { Automaton } from '../core/model';
 import { appStore } from '../store/store';
-import { parseFile, serialize } from './fileFormat';
-import { mergeSaved } from './mergeSaved';
-import {
-  loadDeleted,
-  NO_PERSIST_WARNING,
-  saveDeleted,
-  saveToStorage,
-  STORAGE_KEY,
-} from './storage';
+import { canonical, legacyEntries, mergeSaved, nextEntries } from './mergeSaved';
+import type { SavedEntries } from './mergeSaved';
+import { NO_PERSIST_WARNING, parseSavedList, saveList, STORAGE_KEY } from './storage';
 
 const DEBOUNCE_MS = 500;
 
@@ -41,20 +35,16 @@ function readRaw(storage: Storage | null): string | null {
   }
 }
 
-/** The automata in the saved text; `null` when there is none or it can't be read. */
-function parseSaved(raw: string | null): Automaton[] | null {
-  const parsed = raw === null ? null : parseFile(raw, new Set(), { repair: true });
-  return parsed?.ok ? parsed.automata : null;
-}
-
 /**
  * Save the automata, less the running lesson's, to localStorage 500 ms after the last change; a save
- * still pending when the page is hidden or unloaded (`pagehide`) is written immediately.
+ * still pending when the page is hidden (`visibilitychange`) or unloaded (`pagehide`) is written
+ * immediately.
  *
  * Every open tab saves the whole list, so each first takes in what the others saved since it last
- * looked (`mergeSaved`). It also does so when another tab saves, and when it opens or is shown
- * again (a frozen tab isn't told of saves), so an edit never starts from an old copy. Deleted ids
- * are saved too, before the list, so a missing automaton is known to be deleted, not overwritten.
+ * looked. It also does so when another tab saves, and when it opens or is shown again (a frozen tab
+ * isn't told of saves), so an edit never starts from an old copy. Two tabs can still save over each
+ * other, since a save takes a few milliseconds to reach the other tabs. Each automaton's revision
+ * says which copy is newer (`mergeSaved`), and the tab that has it saves it again.
  */
 export function useAutosave(options: AutosaveOptions = {}): void {
   const onFail = useRef(options.onFail);
@@ -69,28 +59,35 @@ export function useAutosave(options: AutosaveOptions = {}): void {
     let adopting = false;
     /** The saved text as of this tab's last look or save; `undefined` before the first look. */
     let lastRaw: string | null | undefined;
-    const savedIds = new Set(parseSaved(readRaw(browserStorage()))?.map((a) => a.id));
-    /** See `MergeInput`. A blank automaton that was never saved isn't in it. */
-    let synced = new Map(
+    /** See `legacyEntries`. */
+    const legacyBase = new Map<string, string>();
+    // Anything saved or deleted since this tab loaded its automata is newer than them. A blank
+    // automaton that was never saved isn't known.
+    const first = parseSavedList(readRaw(browserStorage()));
+    const savedIds = new Set(first?.entries?.keys() ?? first?.automata.map((a) => a.id));
+    let known: SavedEntries = new Map(
       ownAutomata()
         .filter((a) => savedIds.has(a.id))
-        .map((a) => [a.id, a]),
+        .map((a) => [a.id, { rev: -1, automaton: a }]),
     );
 
     /** Take in what other tabs saved; true when this tab must save to put something back. */
     const pull = (storage: Storage | null): boolean => {
       const raw = readRaw(storage);
       if (raw === lastRaw) return false;
+      const opening = lastRaw === undefined;
       lastRaw = raw;
-      const saved = parseSaved(raw);
+      const saved = parseSavedList(raw);
       if (saved === null) return false;
+      // While opening, there is nothing yet to compare an old version's list with.
+      const stored =
+        saved.entries ?? legacyEntries(saved.automata, opening ? new Map() : known, legacyBase);
+      if (opening || saved.entries === null) {
+        for (const a of saved.automata) legacyBase.set(a.id, canonical(a));
+      }
+      const merged = mergeSaved({ ours: ownAutomata(), known, stored });
+      known = merged.known;
       const { automata, lessonIds } = appStore.getState();
-      // Basics can reuse a saved automaton, which counts as deleting it. If another tab then saves
-      // its own edit of it, that one isn't this tab's to show (same id) or to delete.
-      const stored = saved.filter((a) => !lessonIds.includes(a.id) || synced.has(a.id));
-      const deleted = new Set(loadDeleted(storage));
-      const merged = mergeSaved({ ours: ownAutomata(), stored, synced, deleted });
-      synced = merged.synced;
       const next = [...automata.filter((a) => lessonIds.includes(a.id)), ...merged.automata];
       if (next.length !== automata.length || next.some((a, i) => a !== automata[i])) {
         adopting = true;
@@ -100,22 +97,17 @@ export function useAutosave(options: AutosaveOptions = {}): void {
           adopting = false;
         }
       }
-      return merged.lost;
+      // An old version's save also drops the revisions, so put those back too.
+      return merged.lost || (saved.entries === null && !opening);
     };
 
     const push = (storage: Storage | null): boolean => {
       const own = ownAutomata();
-      const ids = new Set(own.map((a) => a.id));
-      const before = loadDeleted(storage);
-      const gone = [...synced.keys()].filter((id) => !before.includes(id));
-      saveDeleted(
-        storage,
-        before,
-        [...before, ...gone].filter((id) => !ids.has(id)),
-      );
-      if (!saveToStorage(storage, own)) return false;
-      lastRaw = serialize(own);
-      synced = new Map(own.map((a) => [a.id, a]));
+      const entries = nextEntries(own, known, Date.now());
+      const raw = saveList(storage, own, entries);
+      if (raw === null) return false;
+      lastRaw = raw;
+      known = entries;
       return true;
     };
 
@@ -145,7 +137,8 @@ export function useAutosave(options: AutosaveOptions = {}): void {
       if (e.key === STORAGE_KEY) catchUp();
     };
     const onVisibility = (): void => {
-      if (document.visibilityState === 'visible') catchUp();
+      if (document.visibilityState === 'hidden') flush();
+      else catchUp();
     };
     catchUp();
     window.addEventListener('pagehide', flush);

@@ -5,8 +5,9 @@ import { FORMAT, LEGACY_FORMAT, fileSchema } from './schema';
 
 export type ParseResult = { ok: true; automata: Automaton[] } | { ok: false; error: string };
 
-export function serialize(automata: Automaton[]): string {
-  return JSON.stringify({ format: FORMAT, version: CURRENT_VERSION, automata }, null, 2);
+/** `extra`: more top-level fields, which `parseFile` ignores. */
+export function serialize(automata: Automaton[], extra: Record<string, unknown> = {}): string {
+  return JSON.stringify({ format: FORMAT, version: CURRENT_VERSION, automata, ...extra }, null, 2);
 }
 
 function isOurFormat(format: unknown): boolean {

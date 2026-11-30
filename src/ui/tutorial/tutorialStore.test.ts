@@ -101,13 +101,17 @@ describe('startLesson', () => {
     expect(tut().owned).toEqual([id]);
   });
 
-  it('reuses an empty active automaton, renamed Tutorial', () => {
+  it('replaces an untouched Untitled with Tutorial, under a new id', () => {
     const blank = emptyAutomaton('Untitled', 'NFA');
     resetAppStore({ automata: [blank] });
     startLesson('basics');
     expect(app().automata).toHaveLength(1);
-    expect(active()).toMatchObject({ id: blank.id, name: 'Tutorial', kind: 'DFA' });
-    expect(tut()).toMatchObject({ active: true, automatonId: blank.id, progress: 0, current: 0 });
+    expect(active()).toMatchObject({ name: 'Tutorial', kind: 'DFA' });
+    // The blank one may be saved, and open in another tab: a lesson's automaton never is.
+    const { automatonId } = tut();
+    expect(automatonId).toBe(active()!.id);
+    expect(automatonId).not.toBe(blank.id);
+    expect(tut()).toMatchObject({ active: true, progress: 0, current: 0 });
   });
 
   it('replaces an untouched Untitled with a lesson copy, leaving no empty one behind', () => {

@@ -186,12 +186,20 @@ function onClosingCard(t: TutorialState): boolean {
   return (lessonSteps(t.lesson)[t.current]?.part ?? 0) > t.lesson.parts.length;
 }
 
-/** Basics' automaton: a DFA named "Tutorial", reusing an untouched active automaton. */
-function openBlank(): string {
+/**
+ * Remove the open automaton if it is an untouched "Untitled", so a lesson leaves none behind. Its
+ * id isn't reused: it may be saved, and open in another tab, which a lesson's automaton never is.
+ */
+function removeUntouched(): void {
   const app = appStore.getState();
   const current = app.automata.find((a) => a.id === app.activeId);
-  const reuse = current !== undefined && untouched(app, current);
-  const automatonId = reuse ? current.id : app.createAutomaton('DFA');
+  if (current !== undefined && untouched(app, current)) app.deleteAutomaton(current.id);
+}
+
+/** Basics' automaton: a DFA named "Tutorial". */
+function openBlank(): string {
+  removeUntouched();
+  const automatonId = appStore.getState().createAutomaton('DFA');
   const others = appStore.getState().automata.filter((a) => a.id !== automatonId);
   const name = freeName(others, 'Tutorial');
   appStore
@@ -202,10 +210,7 @@ function openBlank(): string {
 
 /** A copy of `start` under a free name made from its own, opened and fitted below the card. */
 function openCopy(start: Automaton): string {
-  const app = appStore.getState();
-  // An untouched "Untitled" is replaced, as Basics reuses it, so none is left behind.
-  const current = app.automata.find((a) => a.id === app.activeId);
-  if (current !== undefined && untouched(app, current)) app.deleteAutomaton(current.id);
+  removeUntouched();
   const copy: Automaton = {
     ...start,
     id: newId(),
@@ -221,10 +226,9 @@ function openCopy(start: Automaton): string {
 
 /**
  * Start (or restart) a lesson: by id from the UI, or a lesson object (the tests' own lessons).
- * Basics opens on a DFA named "Tutorial": the active automaton if it is untouched (so a first
- * visit leaves no empty "Untitled" behind), else a new one. A lesson with a `start` automaton
- * opens a copy of it (replacing an untouched active automaton). Starting removes the previous
- * lesson's automata, finished or not, as quitting does.
+ * Basics opens on a new DFA named "Tutorial", and a lesson with a `start` automaton on a copy of it.
+ * Either replaces an untouched active automaton, so a first visit leaves no empty "Untitled" behind.
+ * Starting removes the previous lesson's automata, finished or not, as quitting does.
  */
 export function startLesson(which: LessonId | Lesson): void {
   // Before anything changes: an unknown id throws here.
