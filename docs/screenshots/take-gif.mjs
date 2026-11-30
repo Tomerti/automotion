@@ -270,7 +270,7 @@ try {
   await page.goto(BASE);
   await page.evaluate(() => document.fonts.ready);
 
-  // The automaton run.png shows, with the history bar closed.
+  // The "Ends in ab" NFA, with the history bar closed.
   const history = page.getByRole('navigation', { name: 'History' });
   const entry = (name) => history.getByTestId('history-item').filter({ hasText: name });
   await page.getByLabel('Import file').setInputFiles(SCENES);

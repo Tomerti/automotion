@@ -1,11 +1,10 @@
 // Retakes the README screenshots (at 2×) from a production build.
 // First: npm run build && npx vite preview --port 4173
 // Then:  node docs/screenshots/take.mjs [baseUrl]
-// Then:  node docs/brand/og/render.mjs (the link-preview image shows run.png)
 //
-// run.png is the whole app (the README's hero). The others close the history bar and leave out
-// the top bar, so the feature fills the picture; convert.png and minimize.png are narrow, since
-// the README shows them side by side.
+// They close the history bar and leave out the top bar, so the feature fills the picture;
+// convert.png and minimize.png are narrow, since the README shows them side by side. The README's
+// hero, run.gif, comes from take-gif.mjs.
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
@@ -13,14 +12,13 @@ const BASE = process.argv[2] ?? 'http://localhost:4173/automotion/';
 const SCENES = fileURLToPath(new URL('./scenes.json', import.meta.url));
 const out = (name) => fileURLToPath(new URL(`./${name}.png`, import.meta.url));
 
-const WIDE = { width: 1280, height: 760 };
 const MEDIUM = { width: 1100, height: 720 };
 const NARROW = { width: 820, height: 780 };
 
 const browser = await chromium.launch();
 
 /** A fresh browser with the app open; a return visitor unless `firstVisit`. */
-async function open({ viewport = WIDE, firstVisit = false } = {}) {
+async function open({ viewport, firstVisit = false }) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
   const page = await context.newPage();
   if (!firstVisit) {
@@ -92,18 +90,6 @@ async function stepTo(page, step) {
 }
 
 try {
-  // Run a word: the NFA accepts aab. The whole app, history bar open.
-  {
-    const page = await open();
-    await importScenes(page);
-    await openAutomaton(page, 'Ends in ab (NFA)');
-    await page.getByLabel('Word').fill('aab');
-    await page.getByLabel('Word').press('Enter');
-    await page.getByRole('button', { name: 'Last' }).click();
-    await shot(page, 'run');
-    await page.context().close();
-  }
-
   // Convert to DFA, partway through the subset construction.
   {
     const page = await open({ viewport: NARROW });
