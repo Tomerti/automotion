@@ -29,13 +29,13 @@ followSystemTheme();
 
 startAnalytics();
 
-const loaded = loadFromStorage(browserStorage());
-appStore.getState().replaceAll(loaded.automata);
-if (loaded.warning) toast(loaded.warning, 'error');
-
 // Not before the fonts have loaded: a first visit (nothing cached) would paint in the fallback
 // fonts and swap to Geist and Plex Mono a moment later, the welcome changing font as it opens.
 void firstScreenFonts().then(() => {
+  // Only now, as another tab may have saved while the fonts loaded.
+  const loaded = loadFromStorage(browserStorage());
+  appStore.getState().replaceAll(loaded.automata);
+  if (loaded.warning) toast(loaded.warning, 'error');
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <ErrorBoundary>

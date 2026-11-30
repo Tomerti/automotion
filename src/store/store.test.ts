@@ -244,6 +244,40 @@ describe('store', () => {
     expect(s.getState().activeId).toBe('a1');
   });
 
+  it('adoptSaved keeps undo for an unchanged automaton and drops it for a replaced one', () => {
+    const s = createAppStore({ automata: [dfa('a'), dfa('b')] });
+    const st = () => s.getState();
+    st().edit((a) => renameAutomaton(a, 'a2'));
+    st().setActive('b');
+    st().edit((a) => renameAutomaton(a, 'b2'));
+    const a = st().automata.find((x) => x.id === 'a')!;
+    st().adoptSaved([{ ...dfa('b'), name: 'b3' }, a]);
+    expect(st().automata.map((x) => x.name)).toEqual(['b3', 'a2']);
+    expect(st().automata[1]).toBe(a);
+    expect(Object.keys(st().history)).toEqual(['a']);
+    expect(st().activeId).toBe('b');
+  });
+
+  it('adoptSaved closes a trace only when its automaton was replaced or removed', () => {
+    const a = dfa('a');
+    const s = createAppStore({ automata: [a, dfa('b')] });
+    s.getState().openTrace(runWord(a, 'a'));
+    s.getState().adoptSaved([{ ...dfa('b'), name: 'b2' }, a]);
+    expect(s.getState().trace).not.toBeNull();
+    s.getState().adoptSaved([{ ...a, name: 'a2' }]);
+    expect(s.getState().trace).toBeNull();
+  });
+
+  it('adoptSaved opens the first one left, or a blank one, when the open one is gone', () => {
+    const s = createAppStore({ automata: [dfa('a'), dfa('b')] });
+    const st = () => s.getState();
+    st().adoptSaved([dfa('b')]);
+    expect(st().activeId).toBe('b');
+    st().adoptSaved([]);
+    expect(st().automata.map((x) => x.name)).toEqual(['Untitled']);
+    expect(st().activeId).toBe(st().automata[0]!.id);
+  });
+
   it('replaceAll loads, activates first, clears history, trace and selection', () => {
     const { st, active } = setup();
     st().edit((a) => moveState(a, 'q0', { x: 1, y: 0 }));

@@ -5,6 +5,10 @@ import { isUntouchedOldExample } from './oldExamples';
 
 export const STORAGE_KEY = 'automotion:v1';
 export const BACKUP_KEY = 'automotion:v1:corrupt-backup';
+/** Ids of deleted automata, newest last, so that other open tabs drop them (`mergeSaved`). */
+export const DELETED_KEY = 'automotion:deleted';
+/** Open tabs hear of a deletion right away, so only recent ones matter. */
+const MAX_DELETED = 500;
 /** Set once the first release's untouched example automata have been removed. */
 export const OLD_EXAMPLES_CHECKED_KEY = 'automotion:old-examples-checked';
 
@@ -91,6 +95,26 @@ export function loadFromStorage(storage: Storage | null): {
     // The backup is best-effort.
   }
   return { automata: blank(), warning: CORRUPT_WARNING };
+}
+
+/** The ids in `DELETED_KEY`; none when there are none or they can't be read. */
+export function loadDeleted(storage: Storage | null): string[] {
+  try {
+    const ids: unknown = JSON.parse(storage?.getItem(DELETED_KEY) ?? '[]');
+    return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Save `next` as the deleted ids, unless it is `before`. Best-effort: at worst one comes back. */
+export function saveDeleted(storage: Storage | null, before: string[], next: string[]): void {
+  if (next.length === before.length && next.every((id, i) => id === before[i])) return;
+  try {
+    storage?.setItem(DELETED_KEY, JSON.stringify(next.slice(-MAX_DELETED)));
+  } catch {
+    // Storage may be unavailable or full.
+  }
 }
 
 export function saveToStorage(storage: Storage | null, automata: Automaton[]): boolean {

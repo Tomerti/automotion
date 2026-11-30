@@ -14,6 +14,7 @@ import { removeState, removeTransition, sameStructure, syncAlphabet } from '../c
 import { newId } from '../core/id';
 import { emptyAutomaton } from '../core/model';
 import type { Automaton, AutomatonKind, Transition } from '../core/model';
+import { traceSourceId } from '../core/trace';
 import type { AnyTrace } from '../core/trace';
 import type { Selection, Viewport } from './types';
 
@@ -71,6 +72,12 @@ export interface AppState {
   deleteAutomaton(id: string): void;
   setActive(id: string): void;
   replaceAll(automata: Automaton[]): void;
+  /**
+   * Show `next`, this tab's automata merged with what another tab saved. Those that are still the
+   * same object keep their undo history. A trace of any other is closed. The open automaton
+   * stays open; if it is gone the first one opens, or a blank one if none is left.
+   */
+  adoptSaved(next: Automaton[]): void;
   edit(fn: (a: Automaton) => Automaton, opts?: { record?: boolean }): void;
   checkpoint(): void;
   undo(): void;
@@ -282,6 +289,26 @@ export function createAppStore(initial: Initial = {}): StoreApi<AppState> {
             s.trace = null;
             s.stepIndex = 0;
             s.selection = NO_SELECTION;
+          });
+        },
+
+        adoptSaved(next) {
+          const { automata: before, trace } = get();
+          const list = next.length > 0 ? next : [emptyAutomaton('Untitled', 'DFA')];
+          const ids = new Set(list.map((a) => a.id));
+          const same = new Set(list.filter((a) => before.includes(a)).map((a) => a.id));
+          set((s) => {
+            s.automata = list;
+            for (const id of Object.keys(s.history)) if (!same.has(id)) delete s.history[id];
+            for (const id of Object.keys(s.viewports)) if (!ids.has(id)) delete s.viewports[id];
+            if (s.activeId === null || !ids.has(s.activeId)) {
+              s.activeId = list[0]?.id ?? null;
+              s.selection = NO_SELECTION;
+            }
+            if (trace && !same.has(traceSourceId(trace))) {
+              s.trace = null;
+              s.stepIndex = 0;
+            }
           });
         },
 
