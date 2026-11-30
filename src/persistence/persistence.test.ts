@@ -353,6 +353,20 @@ describe('storage', () => {
     expect(parseFile(wrap(b), new Set()).ok).toBe(false);
   });
 
+  it('drops only an arrow to a missing state from saved data, keeping everything else', () => {
+    const a = sample();
+    const dangling = { id: 'bad', from: 'q0', to: 'gone', symbols: ['a'] };
+    const b = { ...sample(), id: 'b', name: 'B', transitions: [...a.transitions, dangling] };
+    const s = memoryStorage({
+      [STORAGE_KEY]: JSON.stringify({ format: 'automotion', version: 2, automata: [a, b] }),
+    });
+    const r = loadFromStorage(s);
+    expect(r.warning).toBeUndefined();
+    expect(r.automata.map((x) => x.name)).toEqual(['Sample', 'B']);
+    expect(r.automata[1]?.transitions).toEqual(r.automata[0]?.transitions);
+    expect(s.getItem(BACKUP_KEY)).toBeNull();
+  });
+
   it('survives corrupted storage and keeps a backup', () => {
     const s = memoryStorage({ [STORAGE_KEY]: '{oops' });
     const r = loadFromStorage(s);

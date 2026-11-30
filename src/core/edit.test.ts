@@ -119,6 +119,16 @@ describe('edges', () => {
     expect(edge(removeSymbolFromEdge(a, 'q0', 'q1', 'a'), 'q0', 'q1')?.symbols).toEqual(['b']);
   });
 
+  it('never draws an arrow from or to a missing state', () => {
+    const a = base();
+    expect(setEdgeSymbols(a, 'q0', 'gone', ['a'])).toBe(a);
+    expect(setEdgeSymbols(a, 'gone', 'q0', ['a'])).toBe(a);
+    // An ε there doesn't turn a DFA into an NFA either.
+    const dfa: Automaton = { ...a, kind: 'DFA' };
+    const result = commitEdgeSymbols(dfa, 'q0', 'gone', ['ε']);
+    expect(result).toEqual({ automaton: dfa, promoted: false });
+  });
+
   it('setEdgeSymbols creates, replaces and deletes', () => {
     let a = setEdgeSymbols(base(), 'q0', 'q1', ['a']);
     expect(edge(a, 'q0', 'q1')?.symbols).toEqual(['a']);

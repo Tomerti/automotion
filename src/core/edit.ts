@@ -74,7 +74,13 @@ export function toggleAccepting(a: Automaton, id: StateId): Automaton {
   };
 }
 
+/**
+ * Set the symbols of the arrow from → to, creating it, or removing it when there are none. Does
+ * nothing if either state is missing: a menu or input opened before an undo, or before another
+ * tab's change, can still name a state that is gone.
+ */
 export function setEdgeSymbols(a: Automaton, from: StateId, to: StateId, syms: Sym[]): Automaton {
+  if (!isState(a, from) || !isState(a, to)) return a;
   const symbols = [...new Set(syms)];
   const exists = a.transitions.some((t) => t.from === from && t.to === to);
   if (symbols.length === 0) {
@@ -202,6 +208,7 @@ export function commitEdgeSymbols(
   syms: Sym[],
   opts: { bend?: number } = {},
 ): { automaton: Automaton; promoted: boolean } {
+  if (!isState(a, from) || !isState(a, to)) return { automaton: a, promoted: false };
   const promoted = a.kind === 'DFA' && syms.includes(EPSILON);
   const base: Automaton = promoted ? { ...a, kind: 'NFA' } : a;
   const isNew = !a.transitions.some((t) => t.from === from && t.to === to);
